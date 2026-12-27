@@ -507,3 +507,65 @@ footer p {
   font-size: 13px;
   margin-top: 15px;
 }
+/* PROJECT DETAILS PANEL */
+
+.project-detail-panel {
+  margin: 25px 0;
+  padding: 22px 18px;
+  background: linear-gradient(145deg, #10243a, #071321);
+  border: 1px solid #00cfff66;
+  border-radius: 14px;
+  box-shadow: 0 0 25px #00cfff18;
+}
+
+.detail-close {
+  display: block;
+  margin-left: auto;
+  margin-bottom: 25px;
+  padding: 9px 13px;
+  background: #10243a;
+  border: 1px solid #24506d;
+  border-radius: 6px;
+  color: #00cfff;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.project-detail-panel > span,
+.detail-budget span {
+  color: #00cfff;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.project-detail-panel h2 {
+  color: #eaf7ff;
+  font-size: 22px;
+  margin: 15px 0;
+}
+
+.project-detail-panel p {
+  color: #91a9bd;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.detail-budget {
+  margin: 22px 0;
+  padding: 17px;
+  background: #06101d;
+  border: 1px solid #1b4965;
+  border-radius: 9px;
+}
+
+.detail-budget h3 {
+  color: #38e6bd;
+  font-size: 25px;
+  margin-top: 10px;
+}
+
+#detailSector {
+  color: #00cfff;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
