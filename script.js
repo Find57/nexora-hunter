@@ -209,9 +209,9 @@ function normalizeNotice(record, sector) {
     "estimated_cost"
   ]);
 
-  const numericBudget = Number(
-    String(rawBudget).replace(/[^0-9.]/g, "")
-  );
+  const budgetText = String(rawBudget).replace(/,/g, "");
+  const budgetMatch = budgetText.match(/[0-9]+(?:\.[0-9]+)?/);
+  const numericBudget = budgetMatch ? Number(budgetMatch[0]) : null;
 
   return {
     id: String(id || ""),
@@ -229,7 +229,7 @@ function normalizeNotice(record, sector) {
     contactName: String(contactName || "Not disclosed"),
     contactEmail: String(contactEmail || "Not disclosed"),
     budget:
-      rawBudget !== "" && Number.isFinite(numericBudget)
+      numericBudget !== null && Number.isFinite(numericBudget)
         ? numericBudget
         : null,
     sourceLink: getOfficialSource(record)
@@ -292,6 +292,79 @@ function getErrorMessage(error) {
 
   return error.message || "Unknown connection error.";
 }
+
+// ADVANCED FILTER CONTROLS
+
+function createAdvancedControls() {
+  let controls = document.getElementById("advancedControls");
+
+  if (controls) return;
+
+  controls = document.createElement("div");
+  controls.id = "advancedControls";
+
+  controls.innerHTML = `
+    <div class="advanced-filter-panel">
+      <h3>ADVANCED OPPORTUNITY INTELLIGENCE</h3>
+
+      <label for="opportunitySort">
+        SORT OPPORTUNITIES
+      </label>
+
+      <select id="opportunitySort">
+        <option value="high">Highest Budget First</option>
+        <option value="deadline">Nearest Deadline First</option>
+        <option value="low">Lowest Budget First</option>
+      </select>
+
+      <label for="unknownBudgetToggle">
+        <input
+          type="checkbox"
+          id="unknownBudgetToggle"
+          checked
+        >
+        Include Unknown Budget Projects
+      </label>
+    </div>
+  `;
+
+  opportunityResults.parentNode.insertBefore(
+    controls,
+    opportunityResults
+  );
+
+  document.getElementById("opportunitySort")
+    .addEventListener("change", displayOpportunities);
+
+  document.getElementById("unknownBudgetToggle")
+    .addEventListener("change", displayOpportunities);
+}
+
+function getPriority(project) {
+  if (project.budget === null) {
+    return "BUDGET NOT DISCLOSED";
+  }
+
+  if (project.budget >= 100000) {
+    return "100K+ HIGH VALUE";
+  }
+
+  if (project.budget >= 50000) {
+    return "50K+ PREMIUM";
+  }
+
+  if (project.budget >= 25000) {
+    return "25K+ PRIORITY";
+  }
+
+  if (project.budget >= 10000) {
+    return "10K+ OPPORTUNITY";
+  }
+
+  return "STANDARD OPPORTUNITY";
+}
+
+// GLOBAL SCAN
 
 async function fetchAllOpportunities() {
   scannerStatus.textContent = "CONNECTING TO SOURCES...";
@@ -371,27 +444,79 @@ async function fetchAllOpportunities() {
   }
 }
 
+// ADVANCED OPPORTUNITY DISPLAY
+
 function displayOpportunities() {
-  const minimumBudget = Number(minValue.value);
+  createAdvancedControls();
+
+  const minimumBudget = Number(minValue.value) || 0;
   const selectedSector = projectSector.value;
 
-  const filtered = allOpportunities.filter(project => {
+  const sortMode =
+    document.getElementById("opportunitySort").value;
+
+  const includeUnknown =
+    document.getElementById("unknownBudgetToggle").checked;
+
+  let filtered = allOpportunities.filter(project => {
     const matchesSector =
       selectedSector === "all" ||
       project.sectorId === selectedSector;
 
     const matchesBudget =
-      project.budget === null ||
-      project.budget >= minimumBudget;
+      project.budget === null
+        ? includeUnknown
+        : project.budget >= minimumBudget;
 
     return matchesSector && matchesBudget;
   });
+
+  // ADVANCED SORTING
+
+  filtered.sort((a, b) => {
+    if (sortMode === "high") {
+      if (a.budget === null) return 1;
+      if (b.budget === null) return -1;
+
+      return b.budget - a.budget;
+    }
+
+    if (sortMode === "low") {
+      if (a.budget === null) return 1;
+      if (b.budget === null) return -1;
+
+      return a.budget - b.budget;
+    }
+
+    if (sortMode === "deadline") {
+      const dateA = parseDeadline(a.deadline);
+      const dateB = parseDeadline(b.deadline);
+
+      if (!dateA) return 1;
+      if (!dateB) return -1;
+
+      return dateA - dateB;
+    }
+
+    return 0;
+  });
+
+  const knownBudgetCount =
+    filtered.filter(project => project.budget !== null).length;
+
+  const unknownBudgetCount =
+    filtered.filter(project => project.budget === null).length;
+
+  filterStatus.textContent =
+    filtered.length + " matching opportunities | " +
+    knownBudgetCount + " known budgets | " +
+    unknownBudgetCount + " unknown budgets.";
 
   if (filtered.length === 0) {
     opportunityResults.innerHTML = `
       <div class="empty-state">
         <h3>NO MATCHING OPPORTUNITIES</h3>
-        <p>Try another sector or run a new scan.</p>
+        <p>Try a lower budget threshold or another sector.</p>
       </div>
     `;
 
@@ -400,8 +525,10 @@ function displayOpportunities() {
 
   opportunityResults.innerHTML = filtered.map((project, index) => {
     const budgetText = project.budget === null
-      ? "Budget: Not Disclosed by Source"
-      : "Budget: $" + project.budget.toLocaleString("en-US");
+      ? "Not Disclosed by Source"
+      : "$" + project.budget.toLocaleString("en-US");
+
+    const priority = getPriority(project);
 
     const sourceLink = project.sourceLink
       ? `<a class="source-link" href="${escapeHTML(project.sourceLink)}" target="_blank" rel="noopener noreferrer">OFFICIAL SOURCE ↗</a>`
@@ -409,13 +536,20 @@ function displayOpportunities() {
 
     return `
       <article class="opportunity-card">
-        <span>WORLD BANK PROCUREMENT NOTICE</span>
+        <span>${escapeHTML(priority)}</span>
+
         <h3>${escapeHTML(project.title)}</h3>
+
         <p>${escapeHTML(project.description)}</p>
+
         <p>Sector: ${escapeHTML(project.sector)}</p>
+
         <p>Country: ${escapeHTML(project.country)}</p>
+
         <p>Deadline: ${escapeHTML(project.deadline)}</p>
-        <strong>${budgetText}</strong>
+
+        <strong>Budget: ${escapeHTML(budgetText)}</strong>
+
         <button
           class="view-details-btn"
           type="button"
@@ -423,6 +557,7 @@ function displayOpportunities() {
         >
           VIEW PROJECT DETAILS
         </button>
+
         ${sourceLink}
       </article>
     `;
@@ -442,6 +577,8 @@ function displayOpportunities() {
       });
     });
 }
+
+// PROJECT DETAILS
 
 function openProjectDetails(project) {
   detailTitle.textContent = project.title;
@@ -480,6 +617,8 @@ function openProjectDetails(project) {
   });
 }
 
+// BUTTON EVENTS
+
 scanButton.addEventListener("click", async () => {
   scanButton.disabled = true;
   scanButton.textContent = "SCANNING...";
@@ -507,7 +646,8 @@ applyFilter.addEventListener("click", () => {
   displayOpportunities();
 
   filterStatus.textContent =
-    "Filters applied to " + allOpportunities.length +
+    "Advanced filters applied to " +
+    allOpportunities.length +
     " collected notices.";
 });
 
@@ -515,4 +655,7 @@ closeProjectDetails.addEventListener("click", () => {
   projectDetailPanel.hidden = true;
 });
 
+// INITIALIZE
+
+createAdvancedControls();
 displayOpportunities();
