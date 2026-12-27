@@ -419,3 +419,50 @@ footer p {
 .filter-box .scan-btn {
   width: 100%;
 }
+/* NEXORA HUNTER - OPPORTUNITY RESULTS */
+
+.results-section {
+  margin: 35px 0;
+  padding: 20px 16px;
+  background: linear-gradient(145deg, #0b1929, #060e19);
+  border: 1px solid #17364e;
+  border-radius: 14px;
+}
+
+.results-section .section-heading span {
+  color: #00cfff;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.results-section .section-heading h2 {
+  color: #eaf7ff;
+  font-size: 23px;
+  margin: 12px 0;
+}
+
+.results-section .section-heading p {
+  color: #829ab1;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.empty-results {
+  margin-top: 20px;
+  padding: 25px 12px;
+  text-align: center;
+  background: #071321;
+  border: 1px dashed #24506d;
+  border-radius: 9px;
+}
+
+.empty-results h3 {
+  color: #00cfff;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.empty-results p {
+  color: #829ab1;
+  font-size: 11px;
+}
