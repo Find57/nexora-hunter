@@ -1,4 +1,3 @@
-
 const scanButton = document.getElementById("scanButton");
 const scannerStatus = document.getElementById("scannerStatus");
 const applyFilter = document.getElementById("applyFilter");
@@ -16,16 +15,16 @@ const detailBudget = document.getElementById("detailBudget");
 const detailSector = document.getElementById("detailSector");
 const detailSource = document.getElementById("detailSource");
 
-const API_URL = "https://nexora-secure-api.awaiskh714.workers.dev/";
+const API_URL = "https://nexora-hunter-api.awaiskh714.workers.dev/";
 
 const sectors = [
-  { id: "ai", label: "AI & Machine Learning", query: "artificial intelligence" },
-  { id: "cyber", label: "Cybersecurity", query: "cybersecurity" },
-  { id: "fintech", label: "Fintech", query: "financial technology" },
-  { id: "enterprise", label: "Enterprise Software", query: "enterprise software" },
-  { id: "cloud", label: "Cloud & Data Infrastructure", query: "cloud infrastructure" },
-  { id: "automation", label: "Large-Scale Automation", query: "automation" },
-  { id: "critical", label: "Critical Infrastructure", query: "critical infrastructure" }
+  { id: "ai", label: "AI & Machine Learning" },
+  { id: "cyber", label: "Cybersecurity" },
+  { id: "fintech", label: "Fintech" },
+  { id: "enterprise", label: "Enterprise Software" },
+  { id: "cloud", label: "Cloud & Data Infrastructure" },
+  { id: "automation", label: "Large-Scale Automation" },
+  { id: "critical", label: "Critical Infrastructure" }
 ];
 
 let allOpportunities = [];
@@ -45,7 +44,11 @@ function escapeHTML(value) {
 }
 
 function getNoticeRecords(data) {
-  const records = data.procnotices || data.results || data.records || [];
+  const records =
+    data?.procnotices ||
+    data?.results ||
+    data?.records ||
+    [];
 
   if (Array.isArray(records)) {
     return records;
@@ -60,7 +63,7 @@ function getNoticeRecords(data) {
 
 function getField(record, names) {
   for (const name of names) {
-    const value = record[name];
+    const value = record?.[name];
 
     if (value !== undefined && value !== null && value !== "") {
       return value;
@@ -75,11 +78,7 @@ function parseDeadline(value) {
 
   const parsed = new Date(value);
 
-  if (Number.isNaN(parsed.getTime())) {
-    return null;
-  }
-
-  return parsed;
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
 function isOpenNotice(record) {
@@ -115,12 +114,32 @@ function isOpenNotice(record) {
 }
 
 function getOfficialSource(record) {
-  const id = getField(record, ["id", "notice_id", "procurement_id"]);
+  const directLink = getField(record, [
+    "url",
+    "notice_url",
+    "procurement_url",
+    "link"
+  ]);
+
+  if (
+    typeof directLink === "string" &&
+    /^https:\/\/(projects\.worldbank\.org|www\.worldbank\.org)\//i.test(directLink)
+  ) {
+    return directLink;
+  }
+
+  const id = getField(record, [
+    "id",
+    "notice_id",
+    "procurement_id"
+  ]);
 
   if (!id) return "";
 
-  return "https://projects.worldbank.org/en/projects-operations/procurement-detail/" +
-    encodeURIComponent(String(id));
+  return (
+    "https://projects.worldbank.org/en/projects-operations/procurement-detail/" +
+    encodeURIComponent(String(id))
+  );
 }
 
 function normalizeNotice(record, sector) {
@@ -141,7 +160,8 @@ function normalizeNotice(record, sector) {
   const id = getField(record, [
     "id",
     "notice_id",
-    "procurement_id"
+    "procurement_id",
+    "bid_reference_no"
   ]);
 
   const country = getField(record, [
@@ -164,9 +184,7 @@ function normalizeNotice(record, sector) {
     "type"
   ]);
 
-  const projectName = getField(record, [
-    "project_name"
-  ]);
+  const projectName = getField(record, ["project_name"]);
 
   const reference = getField(record, [
     "bid_reference_no",
@@ -184,10 +202,23 @@ function normalizeNotice(record, sector) {
     "procurement_contact_email"
   ]);
 
+  const rawBudget = getField(record, [
+    "estimated_value",
+    "contract_value",
+    "budget",
+    "estimated_cost"
+  ]);
+
+  const numericBudget = Number(
+    String(rawBudget).replace(/[^0-9.]/g, "")
+  );
+
   return {
     id: String(id || ""),
     title: String(title || "Untitled Procurement Notice"),
-    description: String(description || "No additional description published."),
+    description: String(
+      description || "No additional description published."
+    ),
     sector: sector.label,
     sectorId: sector.id,
     country: String(country || "Not specified"),
@@ -197,7 +228,10 @@ function normalizeNotice(record, sector) {
     reference: String(reference || "Not disclosed"),
     contactName: String(contactName || "Not disclosed"),
     contactEmail: String(contactEmail || "Not disclosed"),
-    budget: null,
+    budget:
+      rawBudget !== "" && Number.isFinite(numericBudget)
+        ? numericBudget
+        : null,
     sourceLink: getOfficialSource(record)
   };
 }
@@ -205,14 +239,14 @@ function normalizeNotice(record, sector) {
 async function fetchSectorNotices(sector) {
   const url = new URL(API_URL);
 
-  url.searchParams.set("format", "json");
-  url.searchParams.set("rows", "30");
-  url.searchParams.set("os", "0");
-  url.searchParams.set("srt", "noticedate desc");
-  url.searchParams.set("qterm", sector.query);
+  url.searchParams.set("sector", sector.id);
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    25000
+  );
 
   try {
     const response = await fetch(url.toString(), {
@@ -227,8 +261,15 @@ async function fetchSectorNotices(sector) {
       throw new Error("HTTP " + response.status);
     }
 
-    const data = await response.json();
-    const records = getNoticeRecords(data);
+    const result = await response.json();
+
+    if (!result.success) {
+      throw new Error(
+        result.error || "Data source unavailable."
+      );
+    }
+
+    const records = getNoticeRecords(result.data);
 
     return records
       .filter(isOpenNotice)
@@ -246,7 +287,7 @@ function getErrorMessage(error) {
   }
 
   if (error instanceof TypeError) {
-    return "Network or CORS restriction blocked the browser request.";
+    return "Network or CORS restriction blocked the request.";
   }
 
   return error.message || "Unknown connection error.";
@@ -254,7 +295,14 @@ function getErrorMessage(error) {
 
 async function fetchAllOpportunities() {
   scannerStatus.textContent = "CONNECTING TO SOURCES...";
-  filterStatus.textContent = "Searching public procurement notices...";
+  filterStatus.textContent = "Searching seven technology sectors...";
+
+  opportunityResults.innerHTML = `
+    <div class="empty-state">
+      <h3>SCANNING GLOBAL SOURCES</h3>
+      <p>Collecting public procurement notices...</p>
+    </div>
+  `;
 
   const results = await Promise.allSettled(
     sectors.map(sector => fetchSectorNotices(sector))
@@ -277,10 +325,8 @@ async function fetchAllOpportunities() {
   const uniqueNotices = new Map();
 
   successful.forEach(project => {
-    const key = project.id || project.title + project.country;
-
-    if (!uniqueNotices.has(key)) {
-      uniqueNotices.set(key, project);
+    if (!uniqueNotices.has(project.id)) {
+      uniqueNotices.set(project.id, project);
     }
   });
 
@@ -297,21 +343,20 @@ async function fetchAllOpportunities() {
       <div class="empty-state">
         <h3>DATA SOURCE UNAVAILABLE</h3>
         <p>${escapeHTML(firstError)}</p>
-        <p>Try again later. If CORS is blocking the request, a secure backend will be required.</p>
+        <p>Please check the backend connection and try again.</p>
       </div>
     `;
 
     filterStatus.textContent =
-      "No successful sector searches. Failed searches: " + failed.length;
+      "No successful searches. Failed sectors: " + failed.length;
 
     return;
   }
 
-  if (failed.length === 0) {
-    scannerStatus.textContent = "SCAN COMPLETED";
-  } else {
-    scannerStatus.textContent = "PARTIAL SCAN COMPLETED";
-  }
+  scannerStatus.textContent =
+    failed.length === 0
+      ? "SCAN COMPLETED"
+      : "PARTIAL SCAN COMPLETED";
 
   displayOpportunities();
 
@@ -322,7 +367,7 @@ async function fetchAllOpportunities() {
     " sector searches failed.";
 
   if (failed.length) {
-    console.warn("NEXORA HUNTER sector errors:", failed);
+    console.warn("NEXORA HUNTER errors:", failed);
   }
 }
 
@@ -346,7 +391,7 @@ function displayOpportunities() {
     opportunityResults.innerHTML = `
       <div class="empty-state">
         <h3>NO MATCHING OPPORTUNITIES</h3>
-        <p>Try another sector or scan again later.</p>
+        <p>Try another sector or run a new scan.</p>
       </div>
     `;
 
@@ -383,27 +428,19 @@ function displayOpportunities() {
     `;
   }).join("");
 
-  filtered.forEach((project, index) => {
-    const button = opportunityResults.querySelector(
-      `[data-project="${index}"]`
-    );
+  opportunityResults
+    .querySelectorAll(".view-details-btn")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        const project = filtered[
+          Number(button.dataset.project)
+        ];
 
-    if (button) {
-      button.dataset.noticeId = project.id;
-    }
-  });
-
-  opportunityResults.querySelectorAll(".view-details-btn").forEach(button => {
-    button.addEventListener("click", () => {
-      const project = filtered.find(item =>
-        item.id === button.dataset.noticeId
-      );
-
-      if (project) {
-        openProjectDetails(project);
-      }
+        if (project) {
+          openProjectDetails(project);
+        }
+      });
     });
-  });
 }
 
 function openProjectDetails(project) {
@@ -420,9 +457,10 @@ function openProjectDetails(project) {
     "\n\nCONTACT NAME: " + project.contactName +
     "\n\nCONTACT EMAIL: " + project.contactEmail;
 
-  detailBudget.textContent = project.budget === null
-    ? "Not Disclosed by Source"
-    : "$" + project.budget.toLocaleString("en-US");
+  detailBudget.textContent =
+    project.budget === null
+      ? "Not Disclosed by Source"
+      : "$" + project.budget.toLocaleString("en-US");
 
   detailSector.textContent = project.sector;
 
@@ -450,7 +488,15 @@ scanButton.addEventListener("click", async () => {
     await fetchAllOpportunities();
   } catch (error) {
     console.error("NEXORA HUNTER error:", error);
+
     scannerStatus.textContent = "SYSTEM ERROR";
+
+    opportunityResults.innerHTML = `
+      <div class="empty-state">
+        <h3>SYSTEM ERROR</h3>
+        <p>${escapeHTML(getErrorMessage(error))}</p>
+      </div>
+    `;
   } finally {
     scanButton.disabled = false;
     scanButton.textContent = "START GLOBAL SCAN";
@@ -461,7 +507,8 @@ applyFilter.addEventListener("click", () => {
   displayOpportunities();
 
   filterStatus.textContent =
-    "Filters applied to " + allOpportunities.length + " collected notices.";
+    "Filters applied to " + allOpportunities.length +
+    " collected notices.";
 });
 
 closeProjectDetails.addEventListener("click", () => {
