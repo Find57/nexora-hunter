@@ -466,3 +466,44 @@ footer p {
   color: #829ab1;
   font-size: 11px;
 }
+/* NEXORA HUNTER - DEMO PROJECT CARDS */
+
+.opportunity-card {
+  margin-top: 15px;
+  padding: 18px 15px;
+  background: linear-gradient(145deg, #102238, #081321);
+  border: 1px solid #1b4965;
+  border-radius: 11px;
+  transition: 0.3s ease;
+}
+
+.opportunity-card:hover {
+  border-color: #00cfff;
+  transform: translateY(-3px);
+  box-shadow: 0 0 18px #00cfff22;
+}
+
+.opportunity-card span {
+  color: #00cfff;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.opportunity-card h3 {
+  color: #eaf7ff;
+  font-size: 16px;
+  margin: 12px 0;
+}
+
+.opportunity-card p {
+  color: #91a9bd;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.opportunity-card strong {
+  display: block;
+  color: #38e6bd;
+  font-size: 13px;
+  margin-top: 15px;
+}
