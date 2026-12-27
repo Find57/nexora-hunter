@@ -63,3 +63,36 @@ moduleCards.forEach(function (card) {
   });
 
 });
+// NEXORA HUNTER - PROJECT FILTER ENGINE
+
+const applyFilter = document.getElementById("applyFilter");
+const minValue = document.getElementById("minValue");
+const projectSector = document.getElementById("projectSector");
+const filterStatus = document.getElementById("filterStatus");
+
+applyFilter.addEventListener("click", function () {
+
+  const budget = Number(minValue.value);
+  const sector = projectSector.value;
+
+  const sectorNames = {
+    all: "ALL ADVANCED SECTORS",
+    ai: "AI & MACHINE LEARNING",
+    cyber: "CYBERSECURITY",
+    fintech: "FINTECH",
+    enterprise: "ENTERPRISE SOFTWARE",
+    cloud: "CLOUD INFRASTRUCTURE",
+    automation: "ADVANCED AUTOMATION"
+  };
+
+  filterStatus.textContent =
+    "FILTER APPLIED | MINIMUM: $" +
+    budget.toLocaleString("en-US") +
+    " | SECTOR: " + sectorNames[sector];
+
+  filterStatus.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+});
