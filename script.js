@@ -96,3 +96,76 @@ applyFilter.addEventListener("click", function () {
   });
 
 });
+// NEXORA HUNTER - DEMO OPPORTUNITY DATABASE
+
+const opportunities = [
+  {
+    title: "AI Business Intelligence Platform",
+    sector: "ai",
+    budget: 15000,
+    description: "Enterprise AI analytics and predictive intelligence."
+  },
+  {
+    title: "Enterprise Cybersecurity System",
+    sector: "cyber",
+    budget: 25000,
+    description: "Security monitoring and threat detection platform."
+  },
+  {
+    title: "Digital Payment Intelligence",
+    sector: "fintech",
+    budget: 12000,
+    description: "Advanced payment analytics and risk monitoring."
+  },
+  {
+    title: "Cloud Infrastructure Integration",
+    sector: "cloud",
+    budget: 8000,
+    description: "Scalable cloud infrastructure and data integration."
+  },
+  {
+    title: "Enterprise Software Platform",
+    sector: "enterprise",
+    budget: 50000,
+    description: "Custom enterprise management software."
+  },
+  {
+    title: "Intelligent Workflow Automation",
+    sector: "automation",
+    budget: 5000,
+    description: "Large-scale business process automation."
+  }
+];
+
+function displayOpportunities() {
+  const budget = Number(minValue.value);
+  const sector = projectSector.value;
+
+  const filtered = opportunities.filter(function (project) {
+    return project.budget >= budget &&
+      (sector === "all" || project.sector === sector);
+  });
+
+  const results = document.getElementById("opportunityResults");
+
+  if (filtered.length === 0) {
+    results.innerHTML = `
+      <div class="empty-results">
+        <h3>NO MATCHING PROJECTS</h3>
+        <p>Try changing your filters.</p>
+      </div>`;
+    return;
+  }
+
+  results.innerHTML = filtered.map(function (project) {
+    return `
+      <div class="opportunity-card">
+        <span>DEMO OPPORTUNITY</span>
+        <h3>${project.title}</h3>
+        <p>${project.description}</p>
+        <strong>Budget: $${project.budget.toLocaleString("en-US")}</strong>
+      </div>`;
+  }).join("");
+}
+
+applyFilter.addEventListener("click", displayOpportunities);
