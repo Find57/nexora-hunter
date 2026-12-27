@@ -1,4 +1,3 @@
-
 const scanButton = document.getElementById("scanButton");
 const scannerStatus = document.getElementById("scannerStatus");
 const applyFilter = document.getElementById("applyFilter");
@@ -266,6 +265,135 @@ function normalizeNotice(record, sector) {
   };
 }
 
+// OPPORTUNITY SCORING ENGINE
+// Transparent rule-based estimate, not AI.
+
+function calculateOpportunityScore(project) {
+  let score = 30;
+  const reasons = [];
+
+  // Sector relevance
+  const targetSectors = [
+    "ai",
+    "cyber",
+    "fintech",
+    "enterprise",
+    "cloud",
+    "automation",
+    "critical"
+  ];
+
+  if (targetSectors.includes(project.sectorId)) {
+    score += 15;
+    reasons.push("Matches Nexora target technology sector");
+  }
+
+  // Budget signal
+  if (project.budget !== null) {
+    if (project.budget >= 100000) {
+      score += 25;
+      reasons.push("Reported budget is $100K or higher");
+    } else if (project.budget >= 50000) {
+      score += 20;
+      reasons.push("Reported budget is $50K or higher");
+    } else if (project.budget >= 25000) {
+      score += 15;
+      reasons.push("Reported budget is $25K or higher");
+    } else if (project.budget >= 10000) {
+      score += 10;
+      reasons.push("Reported budget is $10K or higher");
+    } else {
+      reasons.push("Reported budget is below $10K");
+    }
+  } else {
+    score += 5;
+    reasons.push("Budget not disclosed; manual review required");
+  }
+
+  // Deadline runway
+  const deadline = parseDeadline(project.deadline);
+
+  let deadlineRisk = "UNKNOWN";
+
+  if (deadline) {
+    const daysLeft =
+      (deadline.getTime() - Date.now()) / 86400000;
+
+    if (daysLeft > 14) {
+      score += 20;
+      deadlineRisk = "LOW";
+      reasons.push("More than 14 days remain");
+    } else if (daysLeft > 7) {
+      score += 12;
+      deadlineRisk = "MEDIUM";
+      reasons.push("Between 7 and 14 days remain");
+    } else if (daysLeft >= 0) {
+      score += 3;
+      deadlineRisk = "HIGH";
+      reasons.push("Deadline is within 7 days");
+    } else {
+      deadlineRisk = "EXPIRED";
+      reasons.push("Deadline has passed");
+    }
+  } else {
+    reasons.push("Deadline not published");
+  }
+
+  // Public contact information
+  if (
+    project.contactEmail !== "Not disclosed" &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(project.contactEmail)
+  ) {
+    score += 5;
+    reasons.push("Public contact email available");
+  }
+
+  // Official source
+  if (project.sourceLink) {
+    score += 5;
+    reasons.push("Source link available");
+  }
+
+  score = Math.max(0, Math.min(100, score));
+
+  let priority = "LOW";
+
+  if (score >= 75) {
+    priority = "HIGH";
+  } else if (score >= 55) {
+    priority = "MEDIUM";
+  }
+
+  const text = (
+    project.title + " " + project.description + " " +
+    project.noticeType
+  ).toLowerCase();
+
+  const partnershipKeywords = [
+    "joint venture",
+    "consortium",
+    "10 years experience",
+    "similar assignments",
+    "financial structuring",
+    "legal advisory",
+    "multidisciplinary",
+    "partnership",
+    "consulting firm"
+  ];
+
+  const partnershipRequired = partnershipKeywords.some(
+    keyword => text.includes(keyword)
+  );
+
+  return {
+    score,
+    priority,
+    deadlineRisk,
+    partnershipRequired,
+    reasons
+  };
+}
+
 // FETCH DATA
 
 async function fetchSectorNotices(sector) {
@@ -338,6 +466,7 @@ function createAdvancedControls() {
       <label for="opportunitySort">SORT OPPORTUNITIES</label>
 
       <select id="opportunitySort">
+        <option value="score">Highest Nexora Fit Score</option>
         <option value="high">Highest Budget First</option>
         <option value="deadline">Nearest Deadline First</option>
         <option value="low">Lowest Budget First</option>
@@ -480,6 +609,13 @@ function displayOpportunities() {
   });
 
   filtered.sort((a, b) => {
+    if (sortMode === "score") {
+      return (
+        calculateOpportunityScore(b).score -
+        calculateOpportunityScore(a).score
+      );
+    }
+
     if (sortMode === "high") {
       if (a.budget === null) return 1;
       if (b.budget === null) return -1;
@@ -533,6 +669,7 @@ function displayOpportunities() {
       : "$" + project.budget.toLocaleString("en-US");
 
     const priority = getPriority(project);
+    const intelligence = calculateOpportunityScore(project);
 
     const sourceLink = project.sourceLink
       ? `<a class="source-link" href="${escapeHTML(project.sourceLink)}" target="_blank" rel="noopener noreferrer">OFFICIAL SOURCE ↗</a>`
@@ -540,16 +677,31 @@ function displayOpportunities() {
 
     return `
       <article class="opportunity-card">
+
         <span>${escapeHTML(priority)}</span>
 
         <h3>${escapeHTML(project.title)}</h3>
+
+        <div class="nexora-score">
+          <small>NEXORA FIT SCORE</small>
+          <strong>${intelligence.score}/100</strong>
+          <span>${intelligence.priority} PRIORITY</span>
+        </div>
 
         <p>${escapeHTML(project.description)}</p>
         <p>Sector: ${escapeHTML(project.sector)}</p>
         <p>Country: ${escapeHTML(project.country)}</p>
         <p>Deadline: ${escapeHTML(project.deadline)}</p>
 
+        <p>Deadline Risk: ${escapeHTML(intelligence.deadlineRisk)}</p>
+
         <strong>Budget: ${escapeHTML(budgetText)}</strong>
+
+        ${
+          intelligence.partnershipRequired
+            ? `<p class="partnership-warning">PARTNERSHIP REVIEW SUGGESTED</p>`
+            : ""
+        }
 
         <button
           class="view-details-btn"
@@ -560,6 +712,7 @@ function displayOpportunities() {
         </button>
 
         ${sourceLink}
+
       </article>
     `;
   }).join("");
@@ -645,98 +798,4 @@ function displayCompanyIntelligence(project) {
 
       <div class="company-info-item">
         <small>VERIFICATION STATUS</small>
-        <strong>Not independently verified</strong>
-      </div>
-
-      <div class="company-info-item">
-        <small>INFORMATION SOURCE</small>
-        <strong>World Bank public procurement notice</strong>
-      </div>
-
-    </div>
-
-    <p class="company-intelligence-note">
-      Company details are shown only when published in the source record.
-      Missing information is not assumed or independently verified.
-    </p>
-  `;
-
-  panel.hidden = false;
-}
-
-// PROJECT DETAILS
-
-function openProjectDetails(project) {
-  detailTitle.textContent = project.title;
-
-  detailDescription.textContent =
-    "DESCRIPTION: " + project.description +
-    "\n\nCOUNTRY: " + project.country +
-    "\n\nSECTOR: " + project.sector +
-    "\n\nNOTICE TYPE: " + project.noticeType +
-    "\n\nDEADLINE: " + project.deadline +
-    "\n\nPROJECT: " + project.projectName +
-    "\n\nREFERENCE: " + project.reference;
-
-  detailBudget.textContent =
-    project.budget === null
-      ? "Not Disclosed by Source"
-      : "$" + project.budget.toLocaleString("en-US");
-
-  detailSector.textContent = project.sector;
-
-  if (project.sourceLink) {
-    detailSource.href = project.sourceLink;
-    detailSource.hidden = false;
-  } else {
-    detailSource.hidden = true;
-    detailSource.removeAttribute("href");
-  }
-
-  displayCompanyIntelligence(project);
-
-  projectDetailPanel.hidden = false;
-
-  projectDetailPanel.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-}
-
-// BUTTON EVENTS
-
-scanButton.addEventListener("click", async () => {
-  scanButton.disabled = true;
-  scanButton.textContent = "SCANNING...";
-
-  try {
-    await fetchAllOpportunities();
-  } catch (error) {
-    console.error("NEXORA HUNTER error:", error);
-
-    scannerStatus.textContent = "SYSTEM ERROR";
-
-    opportunityResults.innerHTML = `
-      <div class="empty-state">
-        <h3>SYSTEM ERROR</h3>
-        <p>${escapeHTML(getErrorMessage(error))}</p>
-      </div>
-    `;
-  } finally {
-    scanButton.disabled = false;
-    scanButton.textContent = "START GLOBAL SCAN";
-  }
-});
-
-applyFilter.addEventListener("click", () => {
-  displayOpportunities();
-});
-
-closeProjectDetails.addEventListener("click", () => {
-  projectDetailPanel.hidden = true;
-});
-
-// INITIALIZE
-
-createAdvancedControls();
-displayOpportunities();
+        <strong>Not independ
