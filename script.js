@@ -16,7 +16,7 @@ const detailBudget = document.getElementById("detailBudget");
 const detailSector = document.getElementById("detailSector");
 const detailSource = document.getElementById("detailSource");
 
-const API_URL = "https://search.worldbank.org/api/v2/procnotices";
+const API_ENDPOINT = "https://nexora-secure-api.awaiskh714.workers.dev/";
 
 const sectors = [
   { id: "ai", label: "AI & Machine Learning", query: "artificial intelligence" },
