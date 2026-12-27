@@ -1,3 +1,4 @@
+
 const scanButton = document.getElementById("scanButton");
 const scannerStatus = document.getElementById("scannerStatus");
 const applyFilter = document.getElementById("applyFilter");
@@ -50,9 +51,7 @@ function getNoticeRecords(data) {
     data?.records ||
     [];
 
-  if (Array.isArray(records)) {
-    return records;
-  }
+  if (Array.isArray(records)) return records;
 
   if (records && typeof records === "object") {
     return Object.values(records);
@@ -142,6 +141,8 @@ function getOfficialSource(record) {
   );
 }
 
+// NORMALIZE PROCUREMENT DATA
+
 function normalizeNotice(record, sector) {
   const title = getField(record, [
     "bid_description",
@@ -192,6 +193,25 @@ function normalizeNotice(record, sector) {
     "procurement_reference"
   ]);
 
+  const companyName = getField(record, [
+    "borrower_name",
+    "project_implementing_agency",
+    "implementing_agency",
+    "procurement_entity",
+    "organization_name",
+    "org_name",
+    "borrower",
+    "client_name"
+  ]);
+
+  const companyWebsite = getField(record, [
+    "organization_website",
+    "borrower_website",
+    "company_website",
+    "website",
+    "web_site"
+  ]);
+
   const contactName = getField(record, [
     "contact_name",
     "procurement_contact_name"
@@ -213,12 +233,16 @@ function normalizeNotice(record, sector) {
   const budgetMatch = budgetText.match(/[0-9]+(?:\.[0-9]+)?/);
   const numericBudget = budgetMatch ? Number(budgetMatch[0]) : null;
 
+  const website = String(companyWebsite || "").trim();
+
+  const validWebsite = /^https?:\/\/[^\s]+$/i.test(website)
+    ? website
+    : "";
+
   return {
     id: String(id || ""),
     title: String(title || "Untitled Procurement Notice"),
-    description: String(
-      description || "No additional description published."
-    ),
+    description: String(description || "No additional description published."),
     sector: sector.label,
     sectorId: sector.id,
     country: String(country || "Not specified"),
@@ -226,27 +250,33 @@ function normalizeNotice(record, sector) {
     noticeType: String(noticeType || "Not specified"),
     projectName: String(projectName || "Not specified"),
     reference: String(reference || "Not disclosed"),
+
+    companyName: String(companyName || "Not disclosed"),
+    companyWebsite: validWebsite,
+
     contactName: String(contactName || "Not disclosed"),
     contactEmail: String(contactEmail || "Not disclosed"),
+
     budget:
       numericBudget !== null && Number.isFinite(numericBudget)
         ? numericBudget
         : null,
+
     sourceLink: getOfficialSource(record)
   };
 }
 
+// FETCH DATA
+
 async function fetchSectorNotices(sector) {
   const url = new URL(API_URL);
-
   url.searchParams.set("sector", sector.id);
 
   const controller = new AbortController();
 
-  const timeout = setTimeout(
-    () => controller.abort(),
-    25000
-  );
+  const timeout = setTimeout(() => {
+    controller.abort();
+  }, 25000);
 
   try {
     const response = await fetch(url.toString(), {
@@ -264,9 +294,7 @@ async function fetchSectorNotices(sector) {
     const result = await response.json();
 
     if (!result.success) {
-      throw new Error(
-        result.error || "Data source unavailable."
-      );
+      throw new Error(result.error || "Data source unavailable.");
     }
 
     const records = getNoticeRecords(result.data);
@@ -307,9 +335,7 @@ function createAdvancedControls() {
     <div class="advanced-filter-panel">
       <h3>ADVANCED OPPORTUNITY INTELLIGENCE</h3>
 
-      <label for="opportunitySort">
-        SORT OPPORTUNITIES
-      </label>
+      <label for="opportunitySort">SORT OPPORTUNITIES</label>
 
       <select id="opportunitySort">
         <option value="high">Highest Budget First</option>
@@ -318,11 +344,7 @@ function createAdvancedControls() {
       </select>
 
       <label for="unknownBudgetToggle">
-        <input
-          type="checkbox"
-          id="unknownBudgetToggle"
-          checked
-        >
+        <input type="checkbox" id="unknownBudgetToggle" checked>
         Include Unknown Budget Projects
       </label>
     </div>
@@ -341,25 +363,11 @@ function createAdvancedControls() {
 }
 
 function getPriority(project) {
-  if (project.budget === null) {
-    return "BUDGET NOT DISCLOSED";
-  }
-
-  if (project.budget >= 100000) {
-    return "100K+ HIGH VALUE";
-  }
-
-  if (project.budget >= 50000) {
-    return "50K+ PREMIUM";
-  }
-
-  if (project.budget >= 25000) {
-    return "25K+ PRIORITY";
-  }
-
-  if (project.budget >= 10000) {
-    return "10K+ OPPORTUNITY";
-  }
+  if (project.budget === null) return "BUDGET NOT DISCLOSED";
+  if (project.budget >= 100000) return "100K+ HIGH VALUE";
+  if (project.budget >= 50000) return "50K+ PREMIUM";
+  if (project.budget >= 25000) return "25K+ PRIORITY";
+  if (project.budget >= 10000) return "10K+ OPPORTUNITY";
 
   return "STANDARD OPPORTUNITY";
 }
@@ -471,20 +479,16 @@ function displayOpportunities() {
     return matchesSector && matchesBudget;
   });
 
-  // ADVANCED SORTING
-
   filtered.sort((a, b) => {
     if (sortMode === "high") {
       if (a.budget === null) return 1;
       if (b.budget === null) return -1;
-
       return b.budget - a.budget;
     }
 
     if (sortMode === "low") {
       if (a.budget === null) return 1;
       if (b.budget === null) return -1;
-
       return a.budget - b.budget;
     }
 
@@ -541,11 +545,8 @@ function displayOpportunities() {
         <h3>${escapeHTML(project.title)}</h3>
 
         <p>${escapeHTML(project.description)}</p>
-
         <p>Sector: ${escapeHTML(project.sector)}</p>
-
         <p>Country: ${escapeHTML(project.country)}</p>
-
         <p>Deadline: ${escapeHTML(project.deadline)}</p>
 
         <strong>Budget: ${escapeHTML(budgetText)}</strong>
@@ -567,15 +568,100 @@ function displayOpportunities() {
     .querySelectorAll(".view-details-btn")
     .forEach(button => {
       button.addEventListener("click", () => {
-        const project = filtered[
-          Number(button.dataset.project)
-        ];
+        const project = filtered[Number(button.dataset.project)];
 
-        if (project) {
-          openProjectDetails(project);
-        }
+        if (project) openProjectDetails(project);
       });
     });
+}
+
+// COMPANY INTELLIGENCE PANEL
+
+function createCompanyPanel() {
+  let panel = document.getElementById("companyIntelligencePanel");
+
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "companyIntelligencePanel";
+    panel.className = "company-intelligence-panel";
+
+    projectDetailPanel.appendChild(panel);
+  }
+
+  return panel;
+}
+
+function displayCompanyIntelligence(project) {
+  const panel = createCompanyPanel();
+
+  const companyName = escapeHTML(project.companyName);
+  const country = escapeHTML(project.country);
+  const contactName = escapeHTML(project.contactName);
+  const contactEmail = escapeHTML(project.contactEmail);
+
+  const websiteHTML = project.companyWebsite
+    ? `<a href="${escapeHTML(project.companyWebsite)}" target="_blank" rel="noopener noreferrer">VISIT OFFICIAL WEBSITE ↗</a>`
+    : `<span>Website not disclosed by source</span>`;
+
+  const emailHTML =
+    project.contactEmail !== "Not disclosed" &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(project.contactEmail)
+      ? `<a href="mailto:${escapeHTML(project.contactEmail)}">${contactEmail}</a>`
+      : `<span>${contactEmail}</span>`;
+
+  panel.innerHTML = `
+    <div class="company-intelligence-header">
+      <span>ORGANIZATION PROFILE</span>
+      <h3>COMPANY INTELLIGENCE</h3>
+      <p>Public information associated with this procurement notice.</p>
+    </div>
+
+    <div class="company-intelligence-content">
+
+      <div class="company-info-item">
+        <small>ORGANIZATION / COMPANY</small>
+        <strong>${companyName}</strong>
+      </div>
+
+      <div class="company-info-item">
+        <small>COUNTRY</small>
+        <strong>${country}</strong>
+      </div>
+
+      <div class="company-info-item">
+        <small>OFFICIAL WEBSITE</small>
+        ${websiteHTML}
+      </div>
+
+      <div class="company-info-item">
+        <small>CONTACT PERSON</small>
+        <strong>${contactName}</strong>
+      </div>
+
+      <div class="company-info-item">
+        <small>PUBLIC CONTACT EMAIL</small>
+        ${emailHTML}
+      </div>
+
+      <div class="company-info-item">
+        <small>VERIFICATION STATUS</small>
+        <strong>Not independently verified</strong>
+      </div>
+
+      <div class="company-info-item">
+        <small>INFORMATION SOURCE</small>
+        <strong>World Bank public procurement notice</strong>
+      </div>
+
+    </div>
+
+    <p class="company-intelligence-note">
+      Company details are shown only when published in the source record.
+      Missing information is not assumed or independently verified.
+    </p>
+  `;
+
+  panel.hidden = false;
 }
 
 // PROJECT DETAILS
@@ -590,9 +676,7 @@ function openProjectDetails(project) {
     "\n\nNOTICE TYPE: " + project.noticeType +
     "\n\nDEADLINE: " + project.deadline +
     "\n\nPROJECT: " + project.projectName +
-    "\n\nREFERENCE: " + project.reference +
-    "\n\nCONTACT NAME: " + project.contactName +
-    "\n\nCONTACT EMAIL: " + project.contactEmail;
+    "\n\nREFERENCE: " + project.reference;
 
   detailBudget.textContent =
     project.budget === null
@@ -608,6 +692,8 @@ function openProjectDetails(project) {
     detailSource.hidden = true;
     detailSource.removeAttribute("href");
   }
+
+  displayCompanyIntelligence(project);
 
   projectDetailPanel.hidden = false;
 
@@ -644,11 +730,6 @@ scanButton.addEventListener("click", async () => {
 
 applyFilter.addEventListener("click", () => {
   displayOpportunities();
-
-  filterStatus.textContent =
-    "Advanced filters applied to " +
-    allOpportunities.length +
-    " collected notices.";
 });
 
 closeProjectDetails.addEventListener("click", () => {
