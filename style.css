@@ -1,21 +1,59 @@
+
+/* ==========================================
+   NEXORA HUNTER - GLOBAL DESIGN SYSTEM
+========================================== */
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+:root {
+  --background: #050914;
+  --surface: #0b1728;
+  --surface-light: #102238;
+  --cyan: #00cfff;
+  --cyan-glow: #00cfff44;
+  --green: #38e6bd;
+  --text: #eaf7ff;
+  --muted: #829ab1;
+  --border: #193650;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: #050914;
-  color: #eaf7ff;
+  background: var(--background);
+  color: var(--text);
   font-family: Arial, sans-serif;
   min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button,
+select {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .app-container {
+  width: 100%;
   max-width: 1200px;
   margin: auto;
   padding: 20px;
 }
+
+
+/* ==========================================
+   HEADER
+========================================== */
 
 .topbar {
   display: flex;
@@ -36,11 +74,11 @@ body {
   height: 43px;
   display: grid;
   place-items: center;
-  border: 1px solid #00cfff;
-  color: #00cfff;
+  border: 1px solid var(--cyan);
+  color: var(--cyan);
   font-size: 25px;
   font-weight: bold;
-  box-shadow: 0 0 18px #00cfff44;
+  box-shadow: 0 0 18px var(--cyan-glow);
 }
 
 .brand h1 {
@@ -49,7 +87,7 @@ body {
 }
 
 .brand h1 span {
-  color: #00cfff;
+  color: var(--cyan);
 }
 
 .brand p {
@@ -62,11 +100,16 @@ body {
 .menu-btn {
   background: #0c192b;
   border: 1px solid #1b4563;
-  color: #00cfff;
+  color: var(--cyan);
   padding: 10px 13px;
   font-size: 20px;
   border-radius: 8px;
 }
+
+
+/* ==========================================
+   HERO SECTION
+========================================== */
 
 .hero {
   padding: 55px 5px 40px;
@@ -76,7 +119,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 10px;
   letter-spacing: 2px;
   border: 1px solid #17415b;
@@ -100,7 +143,7 @@ body {
 }
 
 .hero h2 span {
-  color: #00cfff;
+  color: var(--cyan);
   text-shadow: 0 0 25px #00cfff55;
 }
 
@@ -111,22 +154,46 @@ body {
   font-size: 14px;
 }
 
+
+/* ==========================================
+   GLOBAL BUTTON SYSTEM
+========================================== */
+
 .scan-btn {
   margin-top: 27px;
-  background: linear-gradient(100deg, #007da9, #00cfff);
+  background: linear-gradient(100deg, #007da9, var(--cyan));
   border: none;
   padding: 16px 23px;
   color: #00101c;
   font-weight: bold;
   letter-spacing: 1px;
   border-radius: 5px;
-  cursor: pointer;
   box-shadow: 0 0 25px #00cfff33;
+  transition: 0.3s ease;
 }
+
+.scan-btn:hover {
+  box-shadow: 0 0 35px #00cfff66;
+  transform: translateY(-2px);
+}
+
+.scan-btn:active {
+  transform: scale(0.97);
+}
+
+.scan-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* ==========================================
+   GLOBAL SCANNER
+========================================== */
 
 .scanner-panel {
   background: linear-gradient(145deg, #0c192b, #07111f);
-  border: 1px solid #193650;
+  border: 1px solid var(--border);
   border-radius: 14px;
   padding: 22px;
   text-align: center;
@@ -147,22 +214,30 @@ body {
 }
 
 .section-heading > span {
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 9px;
   letter-spacing: 1px;
 }
 
 .globe {
   height: 220px;
-  max-width: 220px;
+  width: 220px;
+  max-width: 100%;
   margin: 25px auto 10px;
   position: relative;
   display: grid;
   place-items: center;
   border: 1px solid #00cfff66;
   border-radius: 50%;
-  background: radial-gradient(circle, #073858 0%, #071629 60%, #050914 100%);
-  box-shadow: 0 0 40px #00cfff22, inset 0 0 40px #00cfff22;
+  background: radial-gradient(
+    circle,
+    #073858 0%,
+    #071629 60%,
+    #050914 100%
+  );
+  box-shadow:
+    0 0 40px #00cfff22,
+    inset 0 0 40px #00cfff22;
   animation: pulse 4s infinite ease-in-out;
 }
 
@@ -171,18 +246,20 @@ body {
   height: 95px;
   display: grid;
   place-items: center;
-  border: 1px solid #00cfff;
+  border: 1px solid var(--cyan);
   border-radius: 50%;
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 45px;
   font-weight: bold;
-  text-shadow: 0 0 20px #00cfff;
+  text-shadow: 0 0 20px var(--cyan);
   box-shadow: 0 0 25px #00cfff55;
+  z-index: 2;
 }
 
 .orbit {
   position: absolute;
   width: 260px;
+  max-width: 118%;
   height: 90px;
   border: 1px solid #00cfff55;
   border-radius: 50%;
@@ -199,170 +276,67 @@ body {
 }
 
 .scanner-status {
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 10px;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
+  line-height: 1.7;
   margin-top: 25px;
 }
 
-.modules {
-  margin-bottom: 40px;
-}
 
-.modules > .section-heading {
-  margin-bottom: 17px;
-}
-
-.module-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.module-card {
-  background: #0b1728;
-  border: 1px solid #193650;
-  padding: 18px 14px;
-  border-radius: 10px;
-  min-width: 0;
-  transition: .3s;
-}
-
-.module-card:hover {
-  border-color: #00cfff;
-  transform: translateY(-3px);
-  box-shadow: 0 0 20px #00cfff18;
-}
-
-.module-card > span {
-  color: #00cfff;
-  font-size: 11px;
-}
-
-.module-card h4 {
-  font-size: 13px;
-  margin: 15px 0 8px;
-}
-
-.module-card p {
-  font-size: 11px;
-  color: #829ab1;
-  line-height: 1.6;
-}
-
-footer {
-  text-align: center;
-  padding: 25px 0;
-  border-top: 1px solid #172b42;
-  color: #7891a8;
-  font-size: 10px;
-  letter-spacing: 2px;
-}
-
-footer p {
-  margin-top: 9px;
-  color: #00cfff;
-  font-size: 9px;
-}
-
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 0 25px #00cfff22; }
-  50% { box-shadow: 0 0 55px #00cfff55; }
-}
-
-@keyframes rotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-@media (max-width: 480px) {
-  .app-container {
-    padding: 15px;
-  }
-
-  .hero {
-    padding-top: 40px;
-  }
-
-  .scanner-panel {
-    padding: 17px 12px;
-  }
-}
-/* NEXORA HUNTER - OPPORTUNITY INTELLIGENCE */
+/* ==========================================
+   OPPORTUNITY INTELLIGENCE
+========================================== */
 
 .opportunities {
   margin: 35px 0;
 }
 
 .opportunity-intro {
-  color: #829ab1;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
   margin: 15px 0 20px;
 }
 
-.opportunity-card {
+.opportunities > .opportunity-card {
   position: relative;
   overflow: hidden;
   background: linear-gradient(135deg, #0d1c30, #081321);
   border: 1px solid #193c57;
-  border-left: 3px solid #00cfff;
+  border-left: 3px solid var(--cyan);
   border-radius: 10px;
   padding: 21px 17px;
   margin-bottom: 12px;
   transition: 0.3s ease;
 }
 
-.opportunity-card::after {
-  content: "";
-  position: absolute;
-  width: 100px;
-  height: 100px;
-  right: -45px;
-  top: -45px;
-  background: #00cfff;
-  opacity: 0.05;
-  filter: blur(35px);
-  border-radius: 50%;
-}
-
-.opportunity-card:active {
-  border-color: #00cfff;
+.opportunities > .opportunity-card:active {
   transform: scale(0.98);
 }
 
-.opportunity-card span {
-  color: #00cfff;
+.opportunities > .opportunity-card span {
+  color: var(--cyan);
   font-size: 9px;
   letter-spacing: 2px;
 }
 
-.opportunity-card h4 {
-  color: #eaf7ff;
+.opportunities > .opportunity-card h4 {
+  color: var(--text);
   font-size: 15px;
   margin: 13px 0 9px;
 }
 
-.opportunity-card p {
-  color: #829ab1;
+.opportunities > .opportunity-card p {
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.8;
-  max-width: 380px;
 }
 
-@media (min-width: 650px) {
-  .opportunities {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
 
-  .opportunities > .section-heading,
-  .opportunities > .opportunity-intro {
-    grid-column: 1 / -1;
-  }
-}
-/* NEXORA HUNTER - VALUE FILTER */
+/* ==========================================
+   VALUE FILTER
+========================================== */
 
 .value-filter {
   margin: 35px 0;
@@ -373,7 +347,7 @@ footer p {
 }
 
 .filter-description {
-  color: #829ab1;
+  color: var(--muted);
   font-size: 12px;
   margin: 15px 0 22px;
   line-height: 1.7;
@@ -386,7 +360,7 @@ footer p {
 }
 
 .filter-box label {
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 10px;
   letter-spacing: 1.5px;
   margin-top: 10px;
@@ -398,20 +372,21 @@ footer p {
   background: #050e1b;
   border: 1px solid #24506d;
   border-radius: 7px;
-  color: #eaf7ff;
+  color: var(--text);
   font-size: 13px;
   outline: none;
 }
 
 .filter-box select:focus {
-  border-color: #00cfff;
+  border-color: var(--cyan);
   box-shadow: 0 0 12px #00cfff33;
 }
 
 #filterStatus {
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 10px;
-  letter-spacing: 1.5px;
+  letter-spacing: 1px;
+  line-height: 1.7;
   margin-top: 10px;
   text-align: center;
 }
@@ -419,7 +394,11 @@ footer p {
 .filter-box .scan-btn {
   width: 100%;
 }
-/* NEXORA HUNTER - OPPORTUNITY RESULTS */
+
+
+/* ==========================================
+   DISCOVERED PROJECTS
+========================================== */
 
 .results-section {
   margin: 35px 0;
@@ -429,23 +408,108 @@ footer p {
   border-radius: 14px;
 }
 
-.results-section .section-heading span {
-  color: #00cfff;
+.results-section .section-heading {
+  display: block;
+}
+
+.results-section .section-heading > span {
+  color: var(--cyan);
   font-size: 10px;
   letter-spacing: 2px;
 }
 
 .results-section .section-heading h2 {
-  color: #eaf7ff;
+  color: var(--text);
   font-size: 23px;
   margin: 12px 0;
 }
 
 .results-section .section-heading p {
-  color: #829ab1;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
 }
+
+#opportunityResults {
+  margin-top: 18px;
+}
+
+#opportunityResults .opportunity-card {
+  position: relative;
+  margin: 0 0 15px;
+  padding: 20px 16px;
+  background: linear-gradient(145deg, #102238, #081321);
+  border: 1px solid #1b4965;
+  border-left: 3px solid var(--cyan);
+  border-radius: 11px;
+  transition: 0.3s ease;
+}
+
+#opportunityResults .opportunity-card:hover {
+  border-color: var(--cyan);
+  box-shadow: 0 0 18px #00cfff22;
+}
+
+#opportunityResults .opportunity-card span {
+  color: var(--cyan);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+#opportunityResults .opportunity-card h3 {
+  color: var(--text);
+  font-size: 16px;
+  margin: 12px 0;
+}
+
+#opportunityResults .opportunity-card p {
+  color: #91a9bd;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#opportunityResults .opportunity-card strong {
+  display: block;
+  color: var(--green);
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+
+/* ==========================================
+   PROJECT DETAILS BUTTON
+========================================== */
+
+.view-details-btn {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 14px 12px;
+  background: linear-gradient(100deg, #007da9, var(--cyan));
+  border: none;
+  border-radius: 6px;
+  color: #00101c;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  transition: 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+}
+
+.view-details-btn:hover {
+  box-shadow: 0 0 20px #00cfff55;
+}
+
+.view-details-btn:active {
+  transform: scale(0.97);
+}
+
+
+/* ==========================================
+   EMPTY DATABASE
+========================================== */
 
 .empty-results {
   margin-top: 20px;
@@ -457,57 +521,21 @@ footer p {
 }
 
 .empty-results h3 {
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 12px;
   letter-spacing: 2px;
 }
 
 .empty-results p {
-  color: #829ab1;
+  color: var(--muted);
   font-size: 11px;
-}
-/* NEXORA HUNTER - DEMO PROJECT CARDS */
-
-.opportunity-card {
-  margin-top: 15px;
-  padding: 18px 15px;
-  background: linear-gradient(145deg, #102238, #081321);
-  border: 1px solid #1b4965;
-  border-radius: 11px;
-  transition: 0.3s ease;
+  margin-top: 10px;
 }
 
-.opportunity-card:hover {
-  border-color: #00cfff;
-  transform: translateY(-3px);
-  box-shadow: 0 0 18px #00cfff22;
-}
 
-.opportunity-card span {
-  color: #00cfff;
-  font-size: 9px;
-  letter-spacing: 1.5px;
-}
-
-.opportunity-card h3 {
-  color: #eaf7ff;
-  font-size: 16px;
-  margin: 12px 0;
-}
-
-.opportunity-card p {
-  color: #91a9bd;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.opportunity-card strong {
-  display: block;
-  color: #38e6bd;
-  font-size: 13px;
-  margin-top: 15px;
-}
-/* PROJECT DETAILS PANEL */
+/* ==========================================
+   PROJECT DETAILS PANEL
+========================================== */
 
 .project-detail-panel {
   margin: 25px 0;
@@ -516,31 +544,34 @@ footer p {
   border: 1px solid #00cfff66;
   border-radius: 14px;
   box-shadow: 0 0 25px #00cfff18;
+  overflow-wrap: anywhere;
 }
 
 .detail-close {
   display: block;
   margin-left: auto;
   margin-bottom: 25px;
-  padding: 9px 13px;
+  padding: 10px 14px;
   background: #10243a;
   border: 1px solid #24506d;
   border-radius: 6px;
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 10px;
   letter-spacing: 1px;
+  cursor: pointer;
 }
 
 .project-detail-panel > span,
 .detail-budget span {
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 10px;
   letter-spacing: 2px;
 }
 
 .project-detail-panel h2 {
-  color: #eaf7ff;
+  color: var(--text);
   font-size: 22px;
+  line-height: 1.4;
   margin: 15px 0;
 }
 
@@ -559,13 +590,213 @@ footer p {
 }
 
 .detail-budget h3 {
-  color: #38e6bd;
+  color: var(--green);
   font-size: 25px;
   margin-top: 10px;
 }
 
 #detailSector {
-  color: #00cfff;
+  color: var(--cyan);
   font-size: 11px;
   letter-spacing: 1px;
+}
+
+
+/* ==========================================
+   INTELLIGENCE MODULES
+========================================== */
+
+.modules {
+  margin-bottom: 40px;
+}
+
+.modules > .section-heading {
+  margin-bottom: 17px;
+}
+
+.module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.module-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 18px 14px;
+  border-radius: 10px;
+  min-width: 0;
+  transition: 0.3s ease;
+  cursor: pointer;
+}
+
+.module-card:hover {
+  border-color: var(--cyan);
+  transform: translateY(-3px);
+  box-shadow: 0 0 20px #00cfff18;
+}
+
+.module-card > span {
+  color: var(--cyan);
+  font-size: 11px;
+}
+
+.module-card h4 {
+  font-size: 13px;
+  margin: 15px 0 8px;
+}
+
+.module-card p {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+footer {
+  text-align: center;
+  padding: 25px 0;
+  border-top: 1px solid #172b42;
+  color: #7891a8;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+footer p {
+  margin-top: 9px;
+  color: var(--cyan);
+  font-size: 9px;
+}
+
+
+/* ==========================================
+   ANIMATIONS
+========================================== */
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 0 25px #00cfff22,
+    inset 0 0 40px #00cfff22;
+  }
+
+  50% {
+    box-shadow: 0 0 55px #00cfff55,
+    inset 0 0 50px #00cfff33;
+  }
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==========================================
+   TABLET AND DESKTOP
+========================================== */
+
+@media (min-width: 650px) {
+
+  .opportunities {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .opportunities > .section-heading,
+  .opportunities > .opportunity-intro {
+    grid-column: 1 / -1;
+  }
+
+  #opportunityResults {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  #opportunityResults .opportunity-card {
+    margin: 0;
+  }
+
+}
+
+@media (min-width: 900px) {
+
+  .app-container {
+    padding: 30px;
+  }
+
+  .hero {
+    padding-top: 75px;
+    padding-bottom: 55px;
+  }
+
+  .module-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #opportunityResults {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+
+/* ==========================================
+   MOBILE OPTIMIZATION
+========================================== */
+
+@media (max-width: 480px) {
+
+  .app-container {
+    padding: 15px;
+  }
+
+  .hero {
+    padding-top: 40px;
+  }
+
+  .scanner-panel {
+    padding: 17px 12px;
+  }
+
+  .scanner-status {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .results-section {
+    padding: 18px 12px;
+  }
+
+  .project-detail-panel {
+    padding: 18px 14px;
+  }
+
+  .module-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
 }
