@@ -1,200 +1,310 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#050914">
+
   <title>NEXORA HUNTER | Global Intelligence</title>
+
+  <meta name="description" content="Nexora Hunter is an advanced global technology opportunity intelligence platform.">
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
   <div class="app-container">
 
+    <!-- HEADER -->
+
     <header class="topbar">
+
       <div class="brand">
+
         <div class="brand-icon">N</div>
+
         <div>
           <h1>NEXORA <span>HUNTER</span></h1>
           <p>GLOBAL TECHNOLOGY INTELLIGENCE</p>
         </div>
+
       </div>
-      <button class="menu-btn" id="menuToggle">☰</button>
+
+      <button class="menu-btn" id="menuToggle" type="button">
+        ☰
+      </button>
+
     </header>
+
 
     <main>
 
+      <!-- HERO SECTION -->
+
       <section class="hero">
+
         <div class="status">
           <span class="status-dot"></span>
           INTELLIGENCE SYSTEM
         </div>
 
-        <h2>Discover Beyond<br><span>Boundaries.</span></h2>
+        <h2>
+          Discover Beyond<br>
+          <span>Boundaries.</span>
+        </h2>
 
         <p>
           Discover high-value technology opportunities
           across the global market.
         </p>
 
-        <button class="scan-btn" id="scanButton">
+        <button class="scan-btn" id="scanButton" type="button">
           INITIALIZE SCANNER
         </button>
+
       </section>
 
+
+      <!-- GLOBAL SCANNER -->
+
       <section class="scanner-panel">
+
         <div class="section-heading">
           <h3>GLOBAL SCANNER</h3>
           <span>WORLDWIDE</span>
         </div>
 
         <div class="globe">
+
           <div class="globe-core">N</div>
+
           <div class="orbit orbit-one"></div>
           <div class="orbit orbit-two"></div>
+
         </div>
 
         <p class="scanner-status" id="scannerStatus">
           SYSTEM STANDBY
         </p>
+
       </section>
-<section class="opportunities">
 
-  <div class="section-heading">
-    <h3>OPPORTUNITY INTELLIGENCE</h3>
-    <span>HIGH VALUE</span>
-  </div>
 
-  <p class="opportunity-intro">
-    Targeting advanced technology opportunities
-    across global industries.
-  </p>
+      <!-- OPPORTUNITY INTELLIGENCE -->
 
-  <div class="opportunity-card">
-    <span>01 / AI TECHNOLOGY</span>
-    <h4>AI & Machine Learning</h4>
-    <p>Advanced AI platforms, intelligent agents and enterprise AI systems.</p>
-  </div>
+      <section class="opportunities">
 
-  <div class="opportunity-card">
-    <span>02 / CYBER DEFENSE</span>
-    <h4>Cybersecurity</h4>
-    <p>Threat intelligence, digital defense and security infrastructure.</p>
-  </div>
+        <div class="section-heading">
+          <h3>OPPORTUNITY INTELLIGENCE</h3>
+          <span>HIGH VALUE</span>
+        </div>
 
-  <div class="opportunity-card">
-    <span>03 / FINANCIAL SYSTEMS</span>
-    <h4>Fintech Intelligence</h4>
-    <p>Financial technology, risk analytics and intelligent payment systems.</p>
-  </div>
+        <p class="opportunity-intro">
+          Targeting advanced technology opportunities
+          across global industries.
+        </p>
 
-  <div class="opportunity-card">
-    <span>04 / ENTERPRISE</span>
-    <h4>Enterprise Software</h4>
-    <p>Complex software platforms and enterprise integrations.</p>
-  </div>
+        <div class="opportunity-card">
+          <span>01 / AI TECHNOLOGY</span>
+          <h4>AI & Machine Learning</h4>
+          <p>
+            Advanced AI platforms, intelligent agents
+            and enterprise AI systems.
+          </p>
+        </div>
 
-  <div class="opportunity-card">
-    <span>05 / INFRASTRUCTURE</span>
-    <h4>Cloud & Data Infrastructure</h4>
-    <p>Advanced cloud architecture and data engineering.</p>
-  </div>
+        <div class="opportunity-card">
+          <span>02 / CYBER DEFENSE</span>
+          <h4>Cybersecurity</h4>
+          <p>
+            Threat intelligence, digital defense
+            and security infrastructure.
+          </p>
+        </div>
 
-  <div class="opportunity-card">
-    <span>06 / AUTOMATION</span>
-    <h4>Advanced Automation</h4>
-    <p>Large-scale intelligent business automation.</p>
-  </div>
+        <div class="opportunity-card">
+          <span>03 / FINANCIAL SYSTEMS</span>
+          <h4>Fintech Intelligence</h4>
+          <p>
+            Financial technology, risk analytics
+            and intelligent payment systems.
+          </p>
+        </div>
 
-</section>
+        <div class="opportunity-card">
+          <span>04 / ENTERPRISE</span>
+          <h4>Enterprise Software</h4>
+          <p>
+            Complex software platforms
+            and enterprise integrations.
+          </p>
+        </div>
+
+        <div class="opportunity-card">
+          <span>05 / INFRASTRUCTURE</span>
+          <h4>Cloud & Data Infrastructure</h4>
+          <p>
+            Advanced cloud architecture
+            and data engineering.
+          </p>
+        </div>
+
+        <div class="opportunity-card">
+          <span>06 / AUTOMATION</span>
+          <h4>Advanced Automation</h4>
+          <p>
+            Large-scale intelligent
+            business automation.
+          </p>
+        </div>
+
+      </section>
+
+
+      <!-- PROJECT VALUE FILTER -->
+
       <section class="value-filter">
 
-  <div class="section-heading">
-    <h3>PROJECT VALUE FILTER</h3>
-    <span>ADVANCED FILTER</span>
-  </div>
+        <div class="section-heading">
+          <h3>PROJECT VALUE FILTER</h3>
+          <span>ADVANCED FILTER</span>
+        </div>
 
-  <p class="filter-description">
-    Target projects above $500 USD.
-  </p>
+        <p class="filter-description">
+          Target projects above $500 USD.
+        </p>
 
-  <div class="filter-box">
+        <div class="filter-box">
 
-    <label for="minValue">MINIMUM PROJECT VALUE</label>
+          <label for="minValue">
+            MINIMUM PROJECT VALUE
+          </label>
 
-    <select id="minValue">
-      <option value="500">$500 USD+</option>
-      <option value="1000">$1,000 USD+</option>
-      <option value="2500">$2,500 USD+</option>
-      <option value="5000">$5,000 USD+</option>
-      <option value="10000">$10,000 USD+</option>
-      <option value="25000">$25,000 USD+</option>
-      <option value="50000">$50,000 USD+</option>
-      <option value="100000">$100,000 USD+</option>
-    </select>
+          <select id="minValue">
 
-    <label for="projectSector">TECHNOLOGY SECTOR</label>
+            <option value="500">$500 USD+</option>
+            <option value="1000">$1,000 USD+</option>
+            <option value="2500">$2,500 USD+</option>
+            <option value="5000">$5,000 USD+</option>
+            <option value="10000">$10,000 USD+</option>
+            <option value="25000">$25,000 USD+</option>
+            <option value="50000">$50,000 USD+</option>
+            <option value="100000">$100,000 USD+</option>
 
-    <select id="projectSector">
-      <option value="all">All Advanced Sectors</option>
-      <option value="ai">AI & Machine Learning</option>
-      <option value="cyber">Cybersecurity</option>
-      <option value="fintech">Fintech</option>
-      <option value="enterprise">Enterprise Software</option>
-      <option value="cloud">Cloud Infrastructure</option>
-      <option value="automation">Advanced Automation</option>
-    </select>
+          </select>
 
-    <button id="applyFilter" class="scan-btn">
-      APPLY INTELLIGENCE FILTER
-    </button>
 
-    <p id="filterStatus">FILTER CONFIGURATION READY</p>
+          <label for="projectSector">
+            TECHNOLOGY SECTOR
+          </label>
 
-  </div>
+          <select id="projectSector">
+
+            <option value="all">All Advanced Sectors</option>
+            <option value="ai">AI & Machine Learning</option>
+            <option value="cyber">Cybersecurity</option>
+            <option value="fintech">Fintech</option>
+            <option value="enterprise">Enterprise Software</option>
+            <option value="cloud">Cloud Infrastructure</option>
+            <option value="automation">Advanced Automation</option>
+
+          </select>
+
+
+          <button id="applyFilter" class="scan-btn" type="button">
+            APPLY INTELLIGENCE FILTER
+          </button>
+
+          <p id="filterStatus">
+            FILTER CONFIGURATION READY
+          </p>
+
+        </div>
+
       </section>
-      -- OPPORTUNITY RESULTS -->
 
-<section class="results-section">
-  <div class="section-heading">
-    <span>LIVE OPPORTUNITY DATABASE</span>
-    <h2>Discovered Projects</h2>
-    <p>Technology projects matching your intelligence filters.</p>
-  </div>
 
-  <div id="opportunityResults">
-    <div class="empty-results">
-      <h3>DATABASE INITIALIZING</h3>
-      <p>Opportunity records will appear here.</p>
-    </div>
-  </div>
-</section>
+      <!-- OPPORTUNITY RESULTS -->
+
+      <section class="results-section">
+
+        <div class="section-heading">
+
+          <span>LIVE OPPORTUNITY DATABASE</span>
+
+          <h2>Discovered Projects</h2>
+
+          <p>
+            Technology projects matching your intelligence filters.
+          </p>
+
+        </div>
+
+        <div id="opportunityResults">
+
+          <div class="empty-results">
+            <h3>DATABASE INITIALIZING</h3>
+            <p>Opportunity records will appear here.</p>
+          </div>
+
+        </div>
+
+      </section>
+
+
       <!-- PROJECT DETAILS PANEL -->
 
-<div id="projectDetailPanel" class="project-detail-panel" style="display: none;">
-  <button id="closeProjectDetails" class="detail-close">
-    ✕ CLOSE
-  </button>
+      <div
+        id="projectDetailPanel"
+        class="project-detail-panel"
+        style="display: none;"
+      >
 
-  <span>PROJECT INTELLIGENCE REPORT</span>
+        <button
+          id="closeProjectDetails"
+          class="detail-close"
+          type="button"
+        >
+          ✕ CLOSE
+        </button>
 
-  <h2 id="detailTitle">Project Title</h2>
+        <span>PROJECT INTELLIGENCE REPORT</span>
 
-  <p id="detailDescription">Project Description</p>
+        <h2 id="detailTitle">
+          Project Title
+        </h2>
 
-  <div class="detail-budget">
-    <span>ESTIMATED PROJECT VALUE</span>
-    <h3 id="detailBudget">$0</h3>
-  </div>
+        <p id="detailDescription">
+          Project Description
+        </p>
 
-  <p id="detailSector">Technology Sector</p>
-</div>
+        <div class="detail-budget">
+
+          <span>ESTIMATED PROJECT VALUE</span>
+
+          <h3 id="detailBudget">$0</h3>
+
+        </div>
+
+        <p id="detailSector">
+          Technology Sector
+        </p>
+
+      </div>
+
+
+      <!-- INTELLIGENCE MODULES -->
+
       <section class="modules">
+
         <div class="section-heading">
           <h3>INTELLIGENCE MODULES</h3>
         </div>
 
         <div class="module-grid">
+
           <div class="module-card">
             <span>01</span>
             <h4>Opportunity Intelligence</h4>
@@ -218,18 +328,31 @@
             <h4>Nexora Match Engine</h4>
             <p>Match opportunities with our capabilities.</p>
           </div>
+
         </div>
+
       </section>
 
     </main>
 
+
+    <!-- FOOTER -->
+
     <footer>
+
       NEXORA HUNTER © 2026
+
       <p>INTELLIGENCE BEYOND BOUNDARIES</p>
+
     </footer>
 
   </div>
 
+
+  <!-- JAVASCRIPT -->
+
   <script src="script.js"></script>
+
 </body>
+
 </html>
