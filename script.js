@@ -186,7 +186,12 @@ function displayOpportunities() {
 `;
 
   }).join("");
-
+results.querySelectorAll(".view-details-btn").forEach(function (button) {
+  button.addEventListener("click", function () {
+    const project = opportunities[Number(button.dataset.project)];
+    openProjectDetails(project);
+  });
+});
 }
 
 
