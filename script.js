@@ -1,3 +1,9 @@
+// ==========================================
+// NEXORA HUNTER - MAIN JAVASCRIPT ENGINE
+// ==========================================
+
+
+// 1. GLOBAL SCANNER
 
 const scanButton = document.getElementById("scanButton");
 const scannerStatus = document.getElementById("scannerStatus");
@@ -23,7 +29,6 @@ scanButton.addEventListener("click", function () {
   ];
 
   let index = 0;
-
   scannerStatus.textContent = messages[index];
 
   const scanInterval = setInterval(function () {
@@ -34,7 +39,6 @@ scanButton.addEventListener("click", function () {
       scannerStatus.textContent = messages[index];
     } else {
       clearInterval(scanInterval);
-
       scanButton.textContent = "SCAN AGAIN";
       scanButton.disabled = false;
       isScanning = false;
@@ -44,7 +48,8 @@ scanButton.addEventListener("click", function () {
 
 });
 
-// Module interaction
+
+// 2. INTELLIGENCE MODULES
 
 const moduleCards = document.querySelectorAll(".module-card");
 
@@ -63,17 +68,79 @@ moduleCards.forEach(function (card) {
   });
 
 });
-// NEXORA HUNTER - PROJECT FILTER ENGINE
+
+
+// 3. FILTER ELEMENTS
 
 const applyFilter = document.getElementById("applyFilter");
 const minValue = document.getElementById("minValue");
 const projectSector = document.getElementById("projectSector");
 const filterStatus = document.getElementById("filterStatus");
+const results = document.getElementById("opportunityResults");
 
-applyFilter.addEventListener("click", function () {
+
+// 4. DEMO OPPORTUNITY DATABASE
+
+const opportunities = [
+
+  {
+    title: "AI Business Intelligence Platform",
+    sector: "ai",
+    budget: 15000,
+    description: "Enterprise AI analytics and predictive intelligence."
+  },
+
+  {
+    title: "Enterprise Cybersecurity System",
+    sector: "cyber",
+    budget: 25000,
+    description: "Security monitoring and threat detection platform."
+  },
+
+  {
+    title: "Digital Payment Intelligence",
+    sector: "fintech",
+    budget: 12000,
+    description: "Financial analytics and intelligent payment systems."
+  },
+
+  {
+    title: "Cloud Infrastructure Integration",
+    sector: "cloud",
+    budget: 8000,
+    description: "Scalable cloud infrastructure and data integration."
+  },
+
+  {
+    title: "Enterprise Software Platform",
+    sector: "enterprise",
+    budget: 50000,
+    description: "Custom enterprise management software."
+  },
+
+  {
+    title: "Intelligent Workflow Automation",
+    sector: "automation",
+    budget: 5000,
+    description: "Large-scale business process automation."
+  }
+
+];
+
+
+// 5. DISPLAY OPPORTUNITIES
+
+function displayOpportunities() {
 
   const budget = Number(minValue.value);
   const sector = projectSector.value;
+
+  const filtered = opportunities.filter(function (project) {
+
+    return project.budget >= budget &&
+      (sector === "all" || project.sector === sector);
+
+  });
 
   const sectorNames = {
     all: "ALL ADVANCED SECTORS",
@@ -90,82 +157,50 @@ applyFilter.addEventListener("click", function () {
     budget.toLocaleString("en-US") +
     " | SECTOR: " + sectorNames[sector];
 
-  filterStatus.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
-
-});
-// NEXORA HUNTER - DEMO OPPORTUNITY DATABASE
-
-const opportunities = [
-  {
-    title: "AI Business Intelligence Platform",
-    sector: "ai",
-    budget: 15000,
-    description: "Enterprise AI analytics and predictive intelligence."
-  },
-  {
-    title: "Enterprise Cybersecurity System",
-    sector: "cyber",
-    budget: 25000,
-    description: "Security monitoring and threat detection platform."
-  },
-  {
-    title: "Digital Payment Intelligence",
-    sector: "fintech",
-    budget: 12000,
-    description: "Advanced payment analytics and risk monitoring."
-  },
-  {
-    title: "Cloud Infrastructure Integration",
-    sector: "cloud",
-    budget: 8000,
-    description: "Scalable cloud infrastructure and data integration."
-  },
-  {
-    title: "Enterprise Software Platform",
-    sector: "enterprise",
-    budget: 50000,
-    description: "Custom enterprise management software."
-  },
-  {
-    title: "Intelligent Workflow Automation",
-    sector: "automation",
-    budget: 5000,
-    description: "Large-scale business process automation."
-  }
-];
-
-function displayOpportunities() {
-  const budget = Number(minValue.value);
-  const sector = projectSector.value;
-
-  const filtered = opportunities.filter(function (project) {
-    return project.budget >= budget &&
-      (sector === "all" || project.sector === sector);
-  });
-
-  const results = document.getElementById("opportunityResults");
-
   if (filtered.length === 0) {
+
     results.innerHTML = `
       <div class="empty-results">
         <h3>NO MATCHING PROJECTS</h3>
         <p>Try changing your filters.</p>
-      </div>`;
+      </div>
+    `;
+
     return;
   }
 
   results.innerHTML = filtered.map(function (project) {
+
     return `
       <div class="opportunity-card">
         <span>DEMO OPPORTUNITY</span>
         <h3>${project.title}</h3>
         <p>${project.description}</p>
-        <strong>Budget: $${project.budget.toLocaleString("en-US")}</strong>
-      </div>`;
+        <strong>
+          Budget: $${project.budget.toLocaleString("en-US")}
+        </strong>
+      </div>
+    `;
+
   }).join("");
+
 }
 
-applyFilter.addEventListener("click", displayOpportunities);
+
+// 6. APPLY FILTER BUTTON
+
+applyFilter.addEventListener("click", function () {
+
+  displayOpportunities();
+
+  results.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+});
+
+
+// 7. AUTOMATIC DATABASE INITIALIZATION
+
+displayOpportunities();
