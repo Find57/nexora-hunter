@@ -171,16 +171,19 @@ function displayOpportunities() {
 
   results.innerHTML = filtered.map(function (project) {
 
-    return `
-      <div class="opportunity-card">
-        <span>DEMO OPPORTUNITY</span>
-        <h3>${project.title}</h3>
-        <p>${project.description}</p>
-        <strong>
-          Budget: $${project.budget.toLocaleString("en-US")}
-        </strong>
-      </div>
-    `;
+  return `
+  <div class="opportunity-card">
+    <span>DEMO OPPORTUNITY</span>
+    <h3>${project.title}</h3>
+    <p>${project.description}</p>
+    <strong>
+      Budget: $${project.budget.toLocaleString("en-US")}
+    </strong>
+    <button class="view-details-btn" data-project="${opportunities.indexOf(project)}">
+      VIEW PROJECT DETAILS
+    </button>
+  </div>
+`;
 
   }).join("");
 
