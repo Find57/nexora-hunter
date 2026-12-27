@@ -362,3 +362,60 @@ footer p {
     grid-column: 1 / -1;
   }
 }
+/* NEXORA HUNTER - VALUE FILTER */
+
+.value-filter {
+  margin: 35px 0;
+  padding: 22px 17px;
+  background: linear-gradient(145deg, #0d1c30, #07111f);
+  border: 1px solid #193c57;
+  border-radius: 14px;
+}
+
+.filter-description {
+  color: #829ab1;
+  font-size: 12px;
+  margin: 15px 0 22px;
+  line-height: 1.7;
+}
+
+.filter-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.filter-box label {
+  color: #00cfff;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin-top: 10px;
+}
+
+.filter-box select {
+  width: 100%;
+  padding: 15px;
+  background: #050e1b;
+  border: 1px solid #24506d;
+  border-radius: 7px;
+  color: #eaf7ff;
+  font-size: 13px;
+  outline: none;
+}
+
+.filter-box select:focus {
+  border-color: #00cfff;
+  box-shadow: 0 0 12px #00cfff33;
+}
+
+#filterStatus {
+  color: #00cfff;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.filter-box .scan-btn {
+  width: 100%;
+}
