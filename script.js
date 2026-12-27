@@ -28,6 +28,7 @@ const sectors = [
 ];
 
 let allOpportunities = [];
+let isScanning = false;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, character => {
@@ -249,46 +250,30 @@ function normalizeNotice(record, sector) {
     noticeType: String(noticeType || "Not specified"),
     projectName: String(projectName || "Not specified"),
     reference: String(reference || "Not disclosed"),
-
     companyName: String(companyName || "Not disclosed"),
     companyWebsite: validWebsite,
-
     contactName: String(contactName || "Not disclosed"),
     contactEmail: String(contactEmail || "Not disclosed"),
-
     budget:
       numericBudget !== null && Number.isFinite(numericBudget)
         ? numericBudget
         : null,
-
     sourceLink: getOfficialSource(record)
   };
 }
 
-// OPPORTUNITY SCORING ENGINE
-// Transparent rule-based estimate, not AI.
+// NEXORA OPPORTUNITY SCORING ENGINE
+// Rule-based preliminary score. Not actual AI.
 
 function calculateOpportunityScore(project) {
   let score = 30;
   const reasons = [];
 
-  // Sector relevance
-  const targetSectors = [
-    "ai",
-    "cyber",
-    "fintech",
-    "enterprise",
-    "cloud",
-    "automation",
-    "critical"
-  ];
-
-  if (targetSectors.includes(project.sectorId)) {
+  if (project.sectorId) {
     score += 15;
-    reasons.push("Matches Nexora target technology sector");
+    reasons.push("Matches a Nexora target technology sector");
   }
 
-  // Budget signal
   if (project.budget !== null) {
     if (project.budget >= 100000) {
       score += 25;
@@ -310,9 +295,7 @@ function calculateOpportunityScore(project) {
     reasons.push("Budget not disclosed; manual review required");
   }
 
-  // Deadline runway
   const deadline = parseDeadline(project.deadline);
-
   let deadlineRisk = "UNKNOWN";
 
   if (deadline) {
@@ -339,7 +322,6 @@ function calculateOpportunityScore(project) {
     reasons.push("Deadline not published");
   }
 
-  // Public contact information
   if (
     project.contactEmail !== "Not disclosed" &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(project.contactEmail)
@@ -348,7 +330,6 @@ function calculateOpportunityScore(project) {
     reasons.push("Public contact email available");
   }
 
-  // Official source
   if (project.sourceLink) {
     score += 5;
     reasons.push("Source link available");
@@ -365,7 +346,8 @@ function calculateOpportunityScore(project) {
   }
 
   const text = (
-    project.title + " " + project.description + " " +
+    project.title + " " +
+    project.description + " " +
     project.noticeType
   ).toLowerCase();
 
@@ -394,7 +376,7 @@ function calculateOpportunityScore(project) {
   };
 }
 
-// FETCH DATA
+// FETCH DATA FROM WORKER
 
 async function fetchSectorNotices(sector) {
   const url = new URL(API_URL);
@@ -438,7 +420,7 @@ async function fetchSectorNotices(sector) {
 }
 
 function getErrorMessage(error) {
-  if (error.name === "AbortError") {
+  if (error?.name === "AbortError") {
     return "Request timed out.";
   }
 
@@ -446,7 +428,7 @@ function getErrorMessage(error) {
     return "Network or CORS restriction blocked the request.";
   }
 
-  return error.message || "Unknown connection error.";
+  return error?.message || "Unknown connection error.";
 }
 
 // ADVANCED FILTER CONTROLS
@@ -479,16 +461,18 @@ function createAdvancedControls() {
     </div>
   `;
 
-  opportunityResults.parentNode.insertBefore(
-    controls,
-    opportunityResults
-  );
+  if (opportunityResults?.parentNode) {
+    opportunityResults.parentNode.insertBefore(
+      controls,
+      opportunityResults
+    );
+  }
 
   document.getElementById("opportunitySort")
-    .addEventListener("change", displayOpportunities);
+    ?.addEventListener("change", displayOpportunities);
 
   document.getElementById("unknownBudgetToggle")
-    .addEventListener("change", displayOpportunities);
+    ?.addEventListener("change", displayOpportunities);
 }
 
 function getPriority(project) {
@@ -504,6 +488,10 @@ function getPriority(project) {
 // GLOBAL SCAN
 
 async function fetchAllOpportunities() {
+  if (isScanning) return;
+
+  isScanning = true;
+
   scannerStatus.textContent = "CONNECTING TO SOURCES...";
   filterStatus.textContent = "Searching seven technology sectors...";
 
@@ -514,86 +502,108 @@ async function fetchAllOpportunities() {
     </div>
   `;
 
-  const results = await Promise.allSettled(
-    sectors.map(sector => fetchSectorNotices(sector))
-  );
+  try {
+    const results = await Promise.allSettled(
+      sectors.map(sector => fetchSectorNotices(sector))
+    );
 
-  const successful = [];
-  const failed = [];
+    const successful = [];
+    const failed = [];
 
-  results.forEach((result, index) => {
-    if (result.status === "fulfilled") {
-      successful.push(...result.value);
-    } else {
-      failed.push({
-        sector: sectors[index].label,
-        error: getErrorMessage(result.reason)
-      });
+    results.forEach((result, index) => {
+      if (result.status === "fulfilled") {
+        successful.push(...result.value);
+      } else {
+        failed.push({
+          sector: sectors[index].label,
+          error: getErrorMessage(result.reason)
+        });
+      }
+    });
+
+    const uniqueNotices = new Map();
+
+    successful.forEach(project => {
+      if (!uniqueNotices.has(project.id)) {
+        uniqueNotices.set(project.id, project);
+      }
+    });
+
+    allOpportunities = Array.from(uniqueNotices.values());
+
+    if (successful.length === 0) {
+      scannerStatus.textContent = "CONNECTION FAILED";
+
+      const firstError = failed.length
+        ? failed[0].error
+        : "No records returned by the source.";
+
+      opportunityResults.innerHTML = `
+        <div class="empty-state">
+          <h3>DATA SOURCE UNAVAILABLE</h3>
+          <p>${escapeHTML(firstError)}</p>
+          <p>Please check the backend connection and try again.</p>
+        </div>
+      `;
+
+      filterStatus.textContent =
+        "No successful searches. Failed sectors: " + failed.length;
+
+      return;
     }
-  });
 
-  const uniqueNotices = new Map();
+    scannerStatus.textContent =
+      failed.length === 0
+        ? "SCAN COMPLETED"
+        : "PARTIAL SCAN COMPLETED";
 
-  successful.forEach(project => {
-    if (!uniqueNotices.has(project.id)) {
-      uniqueNotices.set(project.id, project);
+    displayOpportunities();
+
+    filterStatus.textContent =
+      allOpportunities.length +
+      " unique notices collected. " +
+      failed.length +
+      " sector searches failed.";
+
+    if (failed.length) {
+      console.warn("NEXORA HUNTER errors:", failed);
     }
-  });
 
-  allOpportunities = Array.from(uniqueNotices.values());
-
-  if (successful.length === 0) {
-    scannerStatus.textContent = "CONNECTION FAILED";
-
-    const firstError = failed.length
-      ? failed[0].error
-      : "No records returned by the source.";
+  } catch (error) {
+    scannerStatus.textContent = "SCAN FAILED";
 
     opportunityResults.innerHTML = `
       <div class="empty-state">
-        <h3>DATA SOURCE UNAVAILABLE</h3>
-        <p>${escapeHTML(firstError)}</p>
-        <p>Please check the backend connection and try again.</p>
+        <h3>SCANNING ERROR</h3>
+        <p>${escapeHTML(getErrorMessage(error))}</p>
       </div>
     `;
 
-    filterStatus.textContent =
-      "No successful searches. Failed sectors: " + failed.length;
+    console.error("NEXORA HUNTER SCAN ERROR:", error);
 
-    return;
-  }
+  } finally {
+    isScanning = false;
 
-  scannerStatus.textContent =
-    failed.length === 0
-      ? "SCAN COMPLETED"
-      : "PARTIAL SCAN COMPLETED";
-
-  displayOpportunities();
-
-  filterStatus.textContent =
-    allOpportunities.length +
-    " unique notices collected. " +
-    failed.length +
-    " sector searches failed.";
-
-  if (failed.length) {
-    console.warn("NEXORA HUNTER errors:", failed);
+    if (scanButton) {
+      scanButton.disabled = false;
+      scanButton.textContent = "START GLOBAL SCAN";
+    }
   }
 }
 
-// ADVANCED OPPORTUNITY DISPLAY
+// DISPLAY OPPORTUNITIES
 
 function displayOpportunities() {
   createAdvancedControls();
 
-  const minimumBudget = Number(minValue.value) || 0;
-  const selectedSector = projectSector.value;
+  const minimumBudget = Number(minValue?.value) || 0;
+  const selectedSector = projectSector?.value || "all";
 
   const sortMode =
-    document.getElementById("opportunitySort").value;
+    document.getElementById("opportunitySort")?.value || "score";
 
   const includeUnknown =
-    document.getElementById("unknownBudgetToggle").checked;
+    document.getElementById("unknownBudgetToggle")?.checked ?? true;
 
   let filtered = allOpportunities.filter(project => {
     const matchesSector =
@@ -692,7 +702,6 @@ function displayOpportunities() {
         <p>Sector: ${escapeHTML(project.sector)}</p>
         <p>Country: ${escapeHTML(project.country)}</p>
         <p>Deadline: ${escapeHTML(project.deadline)}</p>
-
         <p>Deadline Risk: ${escapeHTML(intelligence.deadlineRisk)}</p>
 
         <strong>Budget: ${escapeHTML(budgetText)}</strong>
@@ -723,12 +732,14 @@ function displayOpportunities() {
       button.addEventListener("click", () => {
         const project = filtered[Number(button.dataset.project)];
 
-        if (project) openProjectDetails(project);
+        if (project) {
+          openProjectDetails(project);
+        }
       });
     });
 }
 
-// COMPANY INTELLIGENCE PANEL
+// COMPANY INTELLIGENCE
 
 function createCompanyPanel() {
   let panel = document.getElementById("companyIntelligencePanel");
@@ -776,9 +787,8 @@ function displayCompanyIntelligence(project) {
         <strong>${companyName}</strong>
       </div>
 
-      <div class="company-info-item">
-        <small>COUNTRY</small>
-        <strong>${country}</strong>
+      
+        </strong>
       </div>
 
       <div class="company-info-item">
@@ -798,4 +808,109 @@ function displayCompanyIntelligence(project) {
 
       <div class="company-info-item">
         <small>VERIFICATION STATUS</small>
-        <strong>Not independ
+        <strong>Not independently verified</strong>
+        <p>Information is displayed from the public procurement source.</p>
+      </div>
+
+    </div>
+  `;
+}
+
+// PROJECT DETAILS
+
+function openProjectDetails(project) {
+  const intelligence = calculateOpportunityScore(project);
+
+  const budgetText = project.budget === null
+    ? "Not disclosed by source"
+    : "$" + project.budget.toLocaleString("en-US");
+
+  const deadlineDate = parseDeadline(project.deadline);
+
+  const formattedDeadline = deadlineDate
+    ? deadlineDate.toLocaleString()
+    : project.deadline;
+
+  detailTitle.textContent = project.title;
+
+  detailDescription.textContent =
+    project.description +
+    "\n\nPROJECT: " + project.projectName +
+    "\nCOUNTRY: " + project.country +
+    "\nNOTICE TYPE: " + project.noticeType +
+    "\nREFERENCE: " + project.reference +
+    "\nDEADLINE: " + formattedDeadline +
+    "\n\nNEXORA FIT SCORE: " + intelligence.score + "/100" +
+    "\nPRIORITY: " + intelligence.priority +
+    "\nDEADLINE RISK: " + intelligence.deadlineRisk +
+    "\n\nSCORING REASONS:\n- " + intelligence.reasons.join("\n- ") +
+    "\n\nPARTNERSHIP REVIEW: " +
+    (intelligence.partnershipRequired ? "Suggested" : "No keyword match detected") +
+    "\n\nNote: This is a preliminary rule-based assessment, not an AI prediction.";
+
+  detailBudget.textContent = budgetText;
+  detailSector.textContent = project.sector;
+
+  if (project.sourceLink) {
+    detailSource.href = project.sourceLink;
+    detailSource.textContent = "OPEN OFFICIAL SOURCE";
+    detailSource.style.display = "inline-block";
+    detailSource.target = "_blank";
+    detailSource.rel = "noopener noreferrer";
+  } else {
+    detailSource.removeAttribute("href");
+    detailSource.textContent = "Source link unavailable";
+  }
+
+  displayCompanyIntelligence(project);
+
+  projectDetailPanel.style.display = "block";
+
+  projectDetailPanel.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+}
+
+// GLOBAL SCAN BUTTON
+
+if (scanButton) {
+  scanButton.addEventListener("click", async function () {
+    if (isScanning) return;
+
+    scanButton.disabled = true;
+    scanButton.textContent = "SCANNING...";
+
+    await fetchAllOpportunities();
+  });
+} else {
+  console.error("NEXORA ERROR: scanButton element not found.");
+}
+
+// FILTER BUTTON
+
+if (applyFilter) {
+  applyFilter.addEventListener("click", displayOpportunities);
+}
+
+// CLOSE DETAILS BUTTON
+
+if (closeProjectDetails) {
+  closeProjectDetails.addEventListener("click", function () {
+    projectDetailPanel.style.display = "none";
+  });
+}
+
+// INITIAL SYSTEM STATUS
+
+if (scannerStatus) {
+  scannerStatus.textContent = "SYSTEM READY";
+}
+
+if (filterStatus) {
+  filterStatus.textContent = "Ready to scan public procurement notices.";
+}
+
+console.log("NEXORA HUNTER SYSTEM INITIALIZED");
+
+        
