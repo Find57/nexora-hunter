@@ -3,53 +3,75 @@
 // ==========================================
 
 
-// 1. GLOBAL SCANNER
+// 1. GLOBAL ELEMENTS
 
 const scanButton = document.getElementById("scanButton");
 const scannerStatus = document.getElementById("scannerStatus");
 
+const applyFilter = document.getElementById("applyFilter");
+const minValue = document.getElementById("minValue");
+const projectSector = document.getElementById("projectSector");
+const filterStatus = document.getElementById("filterStatus");
+const results = document.getElementById("opportunityResults");
+
+const detailPanel = document.getElementById("projectDetailPanel");
+const closeDetails = document.getElementById("closeProjectDetails");
+
+
+// 2. GLOBAL SCANNER
+
 let isScanning = false;
 
-scanButton.addEventListener("click", function () {
+if (scanButton && scannerStatus) {
 
-  if (isScanning) return;
+  scanButton.addEventListener("click", function () {
 
-  isScanning = true;
-  scanButton.disabled = true;
-  scanButton.textContent = "SCANNING...";
+    if (isScanning) return;
 
-  const messages = [
-    "INITIALIZING INTELLIGENCE ENGINE...",
-    "CONNECTING GLOBAL NETWORK...",
-    "ANALYZING TECHNOLOGY SECTORS...",
-    "SEARCHING AI OPPORTUNITIES...",
-    "ANALYZING CYBERSECURITY SECTOR...",
-    "EVALUATING ENTERPRISE TECHNOLOGY...",
-    "SCAN PROTOTYPE COMPLETED"
-  ];
+    isScanning = true;
+    scanButton.disabled = true;
+    scanButton.textContent = "SCANNING...";
 
-  let index = 0;
-  scannerStatus.textContent = messages[index];
+    const messages = [
+      "INITIALIZING INTELLIGENCE ENGINE...",
+      "CONNECTING GLOBAL NETWORK...",
+      "ANALYZING TECHNOLOGY SECTORS...",
+      "SEARCHING AI OPPORTUNITIES...",
+      "ANALYZING CYBERSECURITY SECTOR...",
+      "EVALUATING ENTERPRISE TECHNOLOGY...",
+      "SCAN PROTOTYPE COMPLETED"
+    ];
 
-  const scanInterval = setInterval(function () {
+    let index = 0;
 
-    index++;
+    scannerStatus.textContent = messages[index];
 
-    if (index < messages.length) {
-      scannerStatus.textContent = messages[index];
-    } else {
-      clearInterval(scanInterval);
-      scanButton.textContent = "SCAN AGAIN";
-      scanButton.disabled = false;
-      isScanning = false;
-    }
+    const scanInterval = setInterval(function () {
 
-  }, 1200);
+      index++;
 
-});
+      if (index < messages.length) {
+
+        scannerStatus.textContent = messages[index];
+
+      } else {
+
+        clearInterval(scanInterval);
+
+        scanButton.textContent = "SCAN AGAIN";
+        scanButton.disabled = false;
+        isScanning = false;
+
+      }
+
+    }, 1200);
+
+  });
+
+}
 
 
-// 2. INTELLIGENCE MODULES
+// 3. INTELLIGENCE MODULES
 
 const moduleCards = document.querySelectorAll(".module-card");
 
@@ -57,26 +79,23 @@ moduleCards.forEach(function (card) {
 
   card.addEventListener("click", function () {
 
-    const title = card.querySelector("h4").textContent;
+    const heading = card.querySelector("h4");
 
-    scannerStatus.textContent =
-      "SELECTED MODULE: " + title.toUpperCase();
+    if (!heading) return;
+
+    if (scannerStatus) {
+
+      scannerStatus.textContent =
+        "SELECTED MODULE: " + heading.textContent.toUpperCase();
+
+    }
 
     document.querySelector(".scanner-panel")
-      .scrollIntoView({ behavior: "smooth" });
+      ?.scrollIntoView({ behavior: "smooth" });
 
   });
 
 });
-
-
-// 3. FILTER ELEMENTS
-
-const applyFilter = document.getElementById("applyFilter");
-const minValue = document.getElementById("minValue");
-const projectSector = document.getElementById("projectSector");
-const filterStatus = document.getElementById("filterStatus");
-const results = document.getElementById("opportunityResults");
 
 
 // 4. DEMO OPPORTUNITY DATABASE
@@ -128,96 +147,11 @@ const opportunities = [
 ];
 
 
-// 5. DISPLAY OPPORTUNITIES
-
-function displayOpportunities() {
-
-  const budget = Number(minValue.value);
-  const sector = projectSector.value;
-
-  const filtered = opportunities.filter(function (project) {
-
-    return project.budget >= budget &&
-      (sector === "all" || project.sector === sector);
-
-  });
-
-  const sectorNames = {
-    all: "ALL ADVANCED SECTORS",
-    ai: "AI & MACHINE LEARNING",
-    cyber: "CYBERSECURITY",
-    fintech: "FINTECH",
-    enterprise: "ENTERPRISE SOFTWARE",
-    cloud: "CLOUD INFRASTRUCTURE",
-    automation: "ADVANCED AUTOMATION"
-  };
-
-  filterStatus.textContent =
-    "FILTER APPLIED | MINIMUM: $" +
-    budget.toLocaleString("en-US") +
-    " | SECTOR: " + sectorNames[sector];
-
-  if (filtered.length === 0) {
-
-    results.innerHTML = `
-      <div class="empty-results">
-        <h3>NO MATCHING PROJECTS</h3>
-        <p>Try changing your filters.</p>
-      </div>
-    `;
-
-    return;
-  }
-
-  results.innerHTML = filtered.map(function (project) {
-
-  return `
-  <div class="opportunity-card">
-    <span>DEMO OPPORTUNITY</span>
-    <h3>${project.title}</h3>
-    <p>${project.description}</p>
-    <strong>
-      Budget: $${project.budget.toLocaleString("en-US")}
-    </strong>
-    <button class="view-details-btn" data-project="${opportunities.indexOf(project)}">
-      VIEW PROJECT DETAILS
-    </button>
-  </div>
-`;
-
-  }).join("");
-results.querySelectorAll(".view-details-btn").forEach(function (button) {
-  button.addEventListener("click", function () {
-    const project = opportunities[Number(button.dataset.project)];
-    openProjectDetails(project);
-  });
-});
-}
-
-
-// 6. APPLY FILTER BUTTON
-
-applyFilter.addEventListener("click", function () {
-
-  displayOpportunities();
-
-  results.scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-
-});
-
-
-// 7. AUTOMATIC DATABASE INITIALIZATION
-
-displayOpportunities();
-// PROJECT DETAILS FUNCTIONALITY
-
-const detailPanel = document.getElementById("projectDetailPanel");
-const closeDetails = document.getElementById("closeProjectDetails");
+// 5. PROJECT DETAILS ENGINE
 
 function openProjectDetails(project) {
+
+  if (!project || !detailPanel) return;
 
   document.getElementById("detailTitle").textContent =
     project.title;
@@ -237,8 +171,151 @@ function openProjectDetails(project) {
     behavior: "smooth",
     block: "center"
   });
+
 }
 
-closeDetails.addEventListener("click", function () {
-  detailPanel.style.display = "none";
-});
+
+// 6. DISPLAY OPPORTUNITIES
+
+function displayOpportunities() {
+
+  if (!results || !minValue || !projectSector) return;
+
+  const budget = Number(minValue.value);
+  const sector = projectSector.value;
+
+  const filtered = opportunities.filter(function (project) {
+
+    return project.budget >= budget &&
+      (sector === "all" || project.sector === sector);
+
+  });
+
+  const sectorNames = {
+
+    all: "ALL ADVANCED SECTORS",
+    ai: "AI & MACHINE LEARNING",
+    cyber: "CYBERSECURITY",
+    fintech: "FINTECH",
+    enterprise: "ENTERPRISE SOFTWARE",
+    cloud: "CLOUD INFRASTRUCTURE",
+    automation: "ADVANCED AUTOMATION"
+
+  };
+
+  if (filterStatus) {
+
+    filterStatus.textContent =
+      "FILTER APPLIED | MINIMUM: $" +
+      budget.toLocaleString("en-US") +
+      " | SECTOR: " + (sectorNames[sector] || sector);
+
+  }
+
+  if (filtered.length === 0) {
+
+    results.innerHTML = `
+      <div class="empty-results">
+        <h3>NO MATCHING PROJECTS</h3>
+        <p>Try changing your filters.</p>
+      </div>
+    `;
+
+    return;
+
+  }
+
+  results.innerHTML = filtered.map(function (project) {
+
+    const projectIndex = opportunities.indexOf(project);
+
+    return `
+      <div class="opportunity-card">
+
+        <span>DEMO OPPORTUNITY</span>
+
+        <h3>${project.title}</h3>
+
+        <p>${project.description}</p>
+
+        <strong>
+          Budget: $${project.budget.toLocaleString("en-US")}
+        </strong>
+
+        <button
+          type="button"
+          class="view-details-btn"
+          data-project="${projectIndex}">
+          VIEW PROJECT DETAILS
+        </button>
+
+      </div>
+    `;
+
+  }).join("");
+
+}
+
+
+// 7. PERMANENT PROJECT CLICK ENGINE
+
+if (results) {
+
+  results.addEventListener("click", function (event) {
+
+    const button = event.target.closest(".view-details-btn");
+
+    if (!button || !results.contains(button)) return;
+
+    const projectIndex = Number(button.dataset.project);
+
+    const project = opportunities[projectIndex];
+
+    if (!project) return;
+
+    openProjectDetails(project);
+
+  });
+
+}
+
+
+// 8. APPLY FILTER
+
+if (applyFilter) {
+
+  applyFilter.addEventListener("click", function () {
+
+    displayOpportunities();
+
+    results.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+  });
+
+}
+
+
+// 9. CLOSE PROJECT DETAILS
+
+if (closeDetails && detailPanel) {
+
+  closeDetails.addEventListener("click", function () {
+
+    detailPanel.style.display = "none";
+
+  });
+
+}
+
+
+// 10. INITIALIZE DATABASE
+
+displayOpportunities();
+
+
+// ==========================================
+// NEXORA HUNTER ENGINE INITIALIZED
+// ==========================================
