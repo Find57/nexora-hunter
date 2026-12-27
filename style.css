@@ -288,3 +288,77 @@ footer p {
     padding: 17px 12px;
   }
 }
+/* NEXORA HUNTER - OPPORTUNITY INTELLIGENCE */
+
+.opportunities {
+  margin: 35px 0;
+}
+
+.opportunity-intro {
+  color: #829ab1;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 15px 0 20px;
+}
+
+.opportunity-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0d1c30, #081321);
+  border: 1px solid #193c57;
+  border-left: 3px solid #00cfff;
+  border-radius: 10px;
+  padding: 21px 17px;
+  margin-bottom: 12px;
+  transition: 0.3s ease;
+}
+
+.opportunity-card::after {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  right: -45px;
+  top: -45px;
+  background: #00cfff;
+  opacity: 0.05;
+  filter: blur(35px);
+  border-radius: 50%;
+}
+
+.opportunity-card:active {
+  border-color: #00cfff;
+  transform: scale(0.98);
+}
+
+.opportunity-card span {
+  color: #00cfff;
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.opportunity-card h4 {
+  color: #eaf7ff;
+  font-size: 15px;
+  margin: 13px 0 9px;
+}
+
+.opportunity-card p {
+  color: #829ab1;
+  font-size: 11px;
+  line-height: 1.8;
+  max-width: 380px;
+}
+
+@media (min-width: 650px) {
+  .opportunities {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .opportunities > .section-heading,
+  .opportunities > .opportunity-intro {
+    grid-column: 1 / -1;
+  }
+}
