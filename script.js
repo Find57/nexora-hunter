@@ -204,3 +204,33 @@ applyFilter.addEventListener("click", function () {
 // 7. AUTOMATIC DATABASE INITIALIZATION
 
 displayOpportunities();
+// PROJECT DETAILS FUNCTIONALITY
+
+const detailPanel = document.getElementById("projectDetailPanel");
+const closeDetails = document.getElementById("closeProjectDetails");
+
+function openProjectDetails(project) {
+
+  document.getElementById("detailTitle").textContent =
+    project.title;
+
+  document.getElementById("detailDescription").textContent =
+    project.description;
+
+  document.getElementById("detailBudget").textContent =
+    "$" + project.budget.toLocaleString("en-US");
+
+  document.getElementById("detailSector").textContent =
+    "SECTOR: " + project.sector.toUpperCase();
+
+  detailPanel.style.display = "block";
+
+  detailPanel.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+closeDetails.addEventListener("click", function () {
+  detailPanel.style.display = "none";
+});
