@@ -1145,8 +1145,9 @@ function openProjectDetails(project) {
 
   displayCompanyIntelligence(project);
 
-  projectDetailPanel.style.display = "block";
-  projectDetailPanel.classList.add("active");
+  projectDetailPanel.removeAttribute("hidden");
+projectDetailPanel.style.display = "block";
+projectDetailPanel.classList.add("active");
 
   projectDetailPanel.setAttribute(
     "aria-hidden",
