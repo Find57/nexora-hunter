@@ -1368,7 +1368,11 @@ function displayEligibilityIntelligence(project) {
         <small>ASSESSMENT STATUS</small>
         <strong>${eligibility.status}</strong>
       </div>
-
+<div class="company-info-item">
+  <small>ELIGIBILITY RISK</small>
+  <strong>${riskAssessment.risk}</strong>
+  <p>${escapeHTML(riskAssessment.explanation)}</p>
+</div>
       <div class="company-info-item">
         <small>IDENTIFIED REQUIREMENTS</small>
         <strong>
