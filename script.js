@@ -1327,7 +1327,6 @@ initializeNexoraHunter();
 // 20. NEXORA ELIGIBILITY INTELLIGENCE
 // ------------------------------------------
 
-
 function analyzeEligibility(project) {
 
   const text = [
@@ -1434,6 +1433,7 @@ function analyzeEligibility(project) {
   };
 }
 
+
 // ------------------------------------------
 // 21. DISPLAY ELIGIBILITY INTELLIGENCE
 // ------------------------------------------
@@ -1471,11 +1471,13 @@ function displayEligibilityIntelligence(project) {
         <small>ASSESSMENT STATUS</small>
         <strong>${eligibility.status}</strong>
       </div>
-<div class="company-info-item">
-  <small>ELIGIBILITY RISK</small>
-  <strong>${riskAssessment.risk}</strong>
-  <p>${escapeHTML(riskAssessment.explanation)}</p>
-</div>
+
+      <div class="company-info-item">
+        <small>ELIGIBILITY RISK</small>
+        <strong>${escapeHTML(riskAssessment.risk)}</strong>
+        <p>${escapeHTML(riskAssessment.explanation)}</p>
+      </div>
+
       <div class="company-info-item">
         <small>IDENTIFIED REQUIREMENTS</small>
         <strong>
@@ -1494,10 +1496,11 @@ function displayEligibilityIntelligence(project) {
     </div>
   `;
 }
+
+
 // ------------------------------------------
 // 22. ELIGIBILITY RISK CLASSIFICATION
 // ------------------------------------------
-
 
 function classifyEligibilityRisk(project) {
 
@@ -1506,17 +1509,43 @@ function classifyEligibilityRisk(project) {
   const identified = eligibility.identifiedRequirements;
   const total = eligibility.totalChecks;
 
+  let risk = "LOW";
+  let explanation = "";
+
+  if (identified >= 4) {
+
+    risk = "HIGH";
+
+    explanation =
+      "Multiple eligibility categories require verification. " +
+      "Careful review of official tender requirements is necessary.";
+
+  } else if (identified >= 2) {
+
+    risk = "MEDIUM";
+
+    explanation =
+      "Several eligibility categories contain potential requirements. " +
+      "Review the official tender documents before proceeding.";
+
+  } else {
+
+    risk = "LOW";
+
+    explanation =
+      "Few eligibility categories were identified. " +
+      "Verify all official requirements before making a decision.";
+  }
+
   return {
-    risk: "UNKNOWN",
-    explanation: identified > 0
-      ? identified + " of " + total +
-        " eligibility categories contain potential requirements. Verification against official tender documents is necessary."
-      : "No eligibility requirements were identified in available project text. Official tender documents must be reviewed.",
+    risk,
+    explanation,
     identified,
     total,
-    assessmentRequired: identified > 0
+    assessmentRequired: true
   };
 }
+
 
 // ==========================================
 // END OF NEXORA HUNTER SCRIPT.JS
