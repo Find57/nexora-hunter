@@ -1394,6 +1394,7 @@ function displayEligibilityIntelligence(project) {
 function classifyEligibilityRisk(project) {
 
   const eligibility = analyzeEligibility(project);
+  const riskAssessment = classifyEligibilityRisk(project);
 
   const identified = eligibility.identifiedRequirements;
   const total = eligibility.totalChecks;
