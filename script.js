@@ -1603,9 +1603,237 @@ function displayEligibilityIntelligence(project) {
 
 
 // ------------------------------------------
-// 22. ELIGIBILITY RISK CLASSIFICATION
+// 20. NEXORA ELIGIBILITY INTELLIGENCE
 // ------------------------------------------
 
+function analyzeEligibility(project) {
+
+  project = project || {};
+
+  const text = [
+    project.title,
+    project.description,
+    project.noticeType,
+    project.eligibilityRequirements,
+    project.qualificationCriteria,
+    project.terms,
+    project.procurementDetails,
+    project.scopeOfWork,
+    project.technicalRequirements,
+    project.requiredExperience,
+    project.requiredCertifications,
+    project.evaluationCriteria,
+    project.contractDuration
+  ]
+  .filter(value => typeof value === "string")
+  .join(" ")
+  .toLowerCase();
+
+  const requirements = [
+    {
+      name: "Company Experience",
+      patterns: [
+        /years? of experience/i,
+        /similar projects/i,
+        /relevant experience/i,
+        /track record/i,
+        /past performance/i,
+        /previous contracts/i,
+        /successfully completed/i,
+        /proven experience/i
+      ]
+    },
+    {
+      name: "Financial Capacity",
+      patterns: [
+        /financial capacity/i,
+        /annual turnover/i,
+        /average annual turnover/i,
+        /audited financial statements/i,
+        /financial resources/i,
+        /liquid assets/i,
+        /minimum revenue/i,
+        /bank guarantee/i,
+        /working capital/i
+      ]
+    },
+    {
+      name: "Technical Certifications",
+      patterns: [
+        /technical certification/i,
+        /professional certification/i,
+        /\biso\s*9001\b/i,
+        /\biso\s*27001\b/i,
+        /\biso\s*20000\b/i,
+        /\biso\s*22301\b/i,
+        /technical qualification/i,
+        /professional license/i,
+        /accreditation/i
+      ]
+    },
+    {
+      name: "Technical Capability",
+      patterns: [
+        /technical capability/i,
+        /technical expertise/i,
+        /technical resources/i,
+        /qualified personnel/i,
+        /skilled personnel/i,
+        /implementation capability/i,
+        /system integration/i,
+        /technical proposal/i,
+        /project methodology/i
+      ]
+    },
+    {
+      name: "Local Partnership",
+      patterns: [
+        /local partner/i,
+        /joint venture/i,
+        /joint ventures/i,
+        /consortium/i,
+        /local firm/i,
+        /domestic partner/i,
+        /local representative/i,
+        /local presence/i
+      ]
+    },
+    {
+      name: "International Eligibility",
+      patterns: [
+        /international bidders/i,
+        /foreign bidders/i,
+        /eligible countries/i,
+        /nationality requirements/i,
+        /eligible nationalities/i,
+        /international competition/i,
+        /foreign consultants/i,
+        /international firms/i
+      ]
+    },
+    {
+      name: "Legal Compliance",
+      patterns: [
+        /legal registration/i,
+        /company registration/i,
+        /business license/i,
+        /tax registration/i,
+        /tax clearance/i,
+        /regulatory compliance/i,
+        /certificate of incorporation/i,
+        /non.?blacklisted/i
+      ]
+    },
+    {
+      name: "Project Delivery Capacity",
+      patterns: [
+        /delivery capacity/i,
+        /project management team/i,
+        /implementation team/i,
+        /deployment capability/i,
+        /project timeline/i,
+        /delivery schedule/i,
+        /service level agreement/i,
+        /\bsla\b/i,
+        /maintenance support/i,
+        /technical support/i
+      ]
+    }
+  ];
+
+  const checks = requirements.map(requirement => {
+
+    const matchedPatterns = requirement.patterns.filter(
+      pattern => pattern.test(text)
+    );
+
+    return {
+      requirement: requirement.name,
+      status: matchedPatterns.length > 0
+        ? "REVIEW REQUIRED"
+        : "NOT IDENTIFIED",
+      evidenceCount: matchedPatterns.length
+    };
+  });
+
+  const identified = checks.filter(
+    item => item.status === "REVIEW REQUIRED"
+  ).length;
+
+  return {
+    status: "PRELIMINARY REVIEW",
+    identifiedRequirements: identified,
+    totalChecks: checks.length,
+    checks
+  };
+}
+
+
+// ------------------------------------------
+// 21. NEXORA ELIGIBILITY DISPLAY
+// ------------------------------------------
+
+function displayEligibilityIntelligence(project) {
+
+  const eligibility = analyzeEligibility(project);
+  const riskAssessment = classifyEligibilityRisk(project);
+
+  let panel = document.getElementById(
+    "eligibilityIntelligencePanel"
+  );
+
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "eligibilityIntelligencePanel";
+    panel.className = "eligibility-intelligence-panel";
+
+    projectDetailPanel.appendChild(panel);
+  }
+
+  panel.innerHTML = `
+    <div class="company-intelligence-header">
+      <span>NEXORA ANALYSIS</span>
+      <h3>ELIGIBILITY INTELLIGENCE</h3>
+      <p>Preliminary procurement eligibility assessment.</p>
+    </div>
+
+    <div class="company-intelligence-content">
+
+      <div class="company-info-item">
+        <small>ASSESSMENT STATUS</small>
+        <strong>${escapeHTML(eligibility.status)}</strong>
+      </div>
+
+      <div class="company-info-item">
+        <small>ELIGIBILITY RISK</small>
+        <strong>${escapeHTML(riskAssessment.risk)}</strong>
+        <p>${escapeHTML(riskAssessment.explanation)}</p>
+      </div>
+
+      <div class="company-info-item">
+        <small>IDENTIFIED REQUIREMENTS</small>
+        <strong>
+          ${eligibility.identifiedRequirements}
+          / ${eligibility.totalChecks}
+        </strong>
+      </div>
+
+      ${eligibility.checks.map(item => `
+        <div class="company-info-item">
+          <small>${escapeHTML(item.requirement)}</small>
+          <strong>${escapeHTML(item.status)}</strong>
+          <p>Evidence matches: ${item.evidenceCount}</p>
+        </div>
+      `).join("")}
+
+    </div>
+  `;
+}
+
+
+// ------------------------------------------
+// 22. ELIGIBILITY RISK CLASSIFICATION
+// ------------------------------------------
 
 function classifyEligibilityRisk(project) {
 
@@ -1615,27 +1843,27 @@ function classifyEligibilityRisk(project) {
   const total = eligibility.totalChecks;
 
   let risk = "UNKNOWN";
-  let explanation = "Insufficient procurement information.";
+  let explanation =
+    "Requirements were not identified in available project text.";
 
-  if (identified >= 4) {
+  if (identified >= 5) {
+
     risk = "HIGH";
     explanation =
-      "Multiple eligibility requirements need verification.";
+      "Multiple eligibility requirements need detailed verification.";
 
-  } else if (identified >= 2) {
+  } else if (identified >= 3) {
+
     risk = "MEDIUM";
     explanation =
-      "Some eligibility requirements need review.";
+      "Several eligibility requirements need review.";
 
-  } else if (identified === 0) {
-    risk = "UNKNOWN";
-    explanation =
-      "Requirements were not identified in available project text.";
+  } else if (identified >= 1) {
 
-  } else {
     risk = "LOW";
     explanation =
-      "Few requirements identified; full tender verification is still necessary.";
+      "Some requirements were identified; full tender verification is necessary.";
+
   }
 
   return {
@@ -1646,7 +1874,6 @@ function classifyEligibilityRisk(project) {
   };
 }
 
-    
 
 // ==========================================
 // END OF NEXORA HUNTER SCRIPT.JS
