@@ -502,6 +502,56 @@ function getErrorMessage(error) {
   return error?.message || "Unknown connection error.";
 }
 
+ // ------------------------------------------
+ // 10A. DUPLICATE OPPORTUNITY DETECTION
+ // ------------------------------------------
+
+function getOpportunityFingerprint(project) {
+
+  const reference = (project.reference || "")
+    .toLowerCase()
+    .trim();
+
+  if (
+    reference &&
+    reference !== "not disclosed"
+  ) {
+    return "REF:" + reference;
+  }
+
+  const title = (project.title || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+  const country = (project.country || "")
+    .toLowerCase()
+    .trim();
+
+  return "TITLE:" + country + ":" + title;
+}
+
+function removeDuplicateOpportunities(projects) {
+
+  const uniqueProjects = [];
+  const seen = new Set();
+
+  projects.forEach(project => {
+
+    const fingerprint =
+      getOpportunityFingerprint(project);
+
+    if (!fingerprint || seen.has(fingerprint)) {
+      return;
+    }
+
+    seen.add(fingerprint);
+    uniqueProjects.push(project);
+
+  });
+
+  return uniqueProjects;
+}
+
 // ------------------------------------------
 // 11. ADVANCED FILTER CONTROLS
 // ------------------------------------------
