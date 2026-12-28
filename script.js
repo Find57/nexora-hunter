@@ -689,7 +689,9 @@ async function fetchAllOpportunities() {
       }
     });
 
-    allOpportunities = Array.from(uniqueNotices.values());
+    allOpportunities = removeDuplicateOpportunities(
+  Array.from(uniqueNotices.values())
+);
 
     if (successful.length === 0) {
       if (scannerStatus) {
