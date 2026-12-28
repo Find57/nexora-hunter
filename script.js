@@ -1387,6 +1387,41 @@ function displayEligibilityIntelligence(project) {
     </div>
   `;
 }
+// ------------------------------------------
+// 22. ELIGIBILITY RISK CLASSIFICATION
+// ------------------------------------------
+
+function classifyEligibilityRisk(project) {
+
+  const eligibility = analyzeEligibility(project);
+
+  const identified = eligibility.identifiedRequirements;
+  const total = eligibility.totalChecks;
+
+  let risk = "UNKNOWN";
+  let explanation = "Insufficient procurement information.";
+
+  if (identified >= 4) {
+    risk = "HIGH";
+    explanation = "Multiple eligibility requirements need verification.";
+  } else if (identified >= 2) {
+    risk = "MEDIUM";
+    explanation = "Some eligibility requirements need review.";
+  } else if (identified === 0) {
+    risk = "UNKNOWN";
+    explanation = "Requirements were not identified in available project text.";
+  } else {
+    risk = "LOW";
+    explanation = "Few requirements identified; full tender verification is still necessary.";
+  }
+
+  return {
+    risk,
+    explanation,
+    identified,
+    total
+  };
+}
 // ==========================================
 // END OF NEXORA HUNTER SCRIPT.JS
 // ==========================================
