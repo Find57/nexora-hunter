@@ -1144,6 +1144,7 @@ function openProjectDetails(project) {
   }
 
   displayCompanyIntelligence(project);
+  displayEligibilityIntelligence(project);
 
   projectDetailPanel.removeAttribute("hidden");
 projectDetailPanel.style.display = "block";
@@ -1270,7 +1271,122 @@ function initializeNexoraHunter() {
 }
 
 initializeNexoraHunter();
+// ------------------------------------------
+// 20. NEXORA ELIGIBILITY INTELLIGENCE
+// ------------------------------------------
 
+function analyzeEligibility(project) {
+
+  const text = (
+    (project.title || "") + " " +
+    (project.description || "") + " " +
+    (project.noticeType || "")
+  ).toLowerCase();
+
+  const checks = [];
+
+  const requirements = [
+    {
+      name: "Company Experience",
+      keywords: ["years experience", "similar projects", "track record"]
+    },
+    {
+      name: "Financial Capacity",
+      keywords: ["financial capacity", "annual turnover", "financial statements"]
+    },
+    {
+      name: "Technical Certifications",
+      keywords: ["certification", "iso", "technical qualification"]
+    },
+    {
+      name: "Local Partnership",
+      keywords: ["local partner", "joint venture", "consortium"]
+    },
+    {
+      name: "International Eligibility",
+      keywords: ["international bidders", "foreign bidders", "eligible countries"]
+    }
+  ];
+
+  requirements.forEach(requirement => {
+
+    const found = requirement.keywords.some(keyword =>
+      text.includes(keyword)
+    );
+
+    checks.push({
+      requirement: requirement.name,
+      status: found ? "REVIEW REQUIRED" : "NOT IDENTIFIED"
+    });
+
+  });
+
+  const identified = checks.filter(
+    item => item.status === "REVIEW REQUIRED"
+  ).length;
+
+  return {
+    status: "PRELIMINARY REVIEW",
+    identifiedRequirements: identified,
+    totalChecks: checks.length,
+    checks
+  };
+}
+// ------------------------------------------
+// 21. DISPLAY ELIGIBILITY INTELLIGENCE
+// ------------------------------------------
+
+function displayEligibilityIntelligence(project) {
+
+  const eligibility = analyzeEligibility(project);
+
+  let panel = document.getElementById(
+    "eligibilityIntelligencePanel"
+  );
+
+  if (!panel) {
+
+    panel = document.createElement("section");
+
+    panel.id = "eligibilityIntelligencePanel";
+
+    panel.className = "eligibility-intelligence-panel";
+
+    projectDetailPanel.appendChild(panel);
+  }
+
+  panel.innerHTML = `
+    <div class="company-intelligence-header">
+      <span>NEXORA ANALYSIS</span>
+      <h3>ELIGIBILITY INTELLIGENCE</h3>
+      <p>Preliminary procurement eligibility assessment.</p>
+    </div>
+
+    <div class="company-intelligence-content">
+
+      <div class="company-info-item">
+        <small>ASSESSMENT STATUS</small>
+        <strong>${eligibility.status}</strong>
+      </div>
+
+      <div class="company-info-item">
+        <small>IDENTIFIED REQUIREMENTS</small>
+        <strong>
+          ${eligibility.identifiedRequirements}
+          / ${eligibility.totalChecks}
+        </strong>
+      </div>
+
+      ${eligibility.checks.map(item => `
+        <div class="company-info-item">
+          <small>${escapeHTML(item.requirement)}</small>
+          <strong>${escapeHTML(item.status)}</strong>
+        </div>
+      `).join("")}
+
+    </div>
+  `;
+}
 // ==========================================
 // END OF NEXORA HUNTER SCRIPT.JS
 // ==========================================
