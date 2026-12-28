@@ -1844,27 +1844,20 @@ function classifyEligibilityRisk(project) {
   const total = eligibility.totalChecks;
 
   let risk = "UNKNOWN";
-  let explanation =
-    "Requirements were not identified in available project text.";
+  let explanation = "Insufficient procurement information.";
 
-  if (identified >= 5) {
-
+  if (identified >= 4) {
     risk = "HIGH";
-    explanation =
-      "Multiple eligibility requirements need detailed verification.";
-
-  } else if (identified >= 3) {
-
+    explanation = "Multiple eligibility requirements need verification.";
+  } else if (identified >= 2) {
     risk = "MEDIUM";
-    explanation =
-      "Several eligibility requirements need review.";
-
-  } else if (identified >= 1) {
-
+    explanation = "Some eligibility requirements need review.";
+  } else if (identified === 0) {
+    risk = "UNKNOWN";
+    explanation = "Requirements were not identified in available project text.";
+  } else {
     risk = "LOW";
-    explanation =
-      "Some requirements were identified; full tender verification is necessary.";
-
+    explanation = "Few requirements identified; full tender verification is still necessary.";
   }
 
   return {
