@@ -1227,6 +1227,7 @@ function openProjectDetails(project) {
 
   displayCompanyIntelligence(project);
   displayEligibilityIntelligence(project);
+  displayProjectIntelligence(project);
 
   projectDetailPanel.removeAttribute("hidden");
 projectDetailPanel.style.display = "block";
@@ -1872,6 +1873,260 @@ function classifyEligibilityRisk(project) {
     identified,
     total
   };
+}
+
+ // ------------------------------------------
+ // 23. NEXORA PROJECT INTELLIGENCE
+ // ------------------------------------------
+
+function analyzeProjectIntelligence(project) {
+
+  project = project || {};
+
+  const fields = {
+    scope: project.scopeOfWork || "",
+    description: project.description || "",
+    technical: project.technicalRequirements || "",
+    experience: project.requiredExperience || "",
+    certifications: project.requiredCertifications || "",
+    evaluation: project.evaluationCriteria || "",
+    procurement: project.procurementDetails || "",
+    eligibility: project.eligibilityRequirements || "",
+    qualifications: project.qualificationCriteria || "",
+    terms: project.terms || ""
+  };
+
+  const fullText = Object.values(fields)
+    .join(" ")
+    .toLowerCase();
+
+  const hasSourceDetails = value =>
+    typeof value === "string" &&
+    value.trim() !== "" &&
+    value.toLowerCase() !== "not disclosed";
+
+  const technologyAreas = [
+    {
+      name: "Artificial Intelligence",
+      patterns: [/\bartificial intelligence\b/i, /\bmachine learning\b/i, /\bAI platform\b/i, /\bAI system\b/i]
+    },
+    {
+      name: "Cybersecurity",
+      patterns: [/cybersecurity/i, /information security/i, /penetration testing/i, /security operations/i]
+    },
+    {
+      name: "Cloud & Data Infrastructure",
+      patterns: [/cloud computing/i, /data warehouse/i, /data center/i, /cloud infrastructure/i, /database/i]
+    },
+    {
+      name: "Enterprise Software",
+      patterns: [/enterprise software/i, /ERP\b/i, /CRM\b/i, /enterprise system/i, /software development/i]
+    },
+    {
+      name: "Fintech",
+      patterns: [/financial technology/i, /payment system/i, /digital banking/i, /financial management system/i]
+    },
+    {
+      name: "Automation",
+      patterns: [/automation/i, /automated system/i, /workflow management/i, /process automation/i]
+    },
+    {
+      name: "Digital Platforms",
+      patterns: [/digital platform/i, /web-based system/i, /mobile application/i, /e-archive/i, /information system/i]
+    }
+  ];
+
+  const detectedTechnologies = technologyAreas
+    .filter(area =>
+      area.patterns.some(pattern => pattern.test(fullText))
+    )
+    .map(area => area.name);
+
+  const complexitySignals = [
+    /system integration/i,
+    /enterprise[- ]wide/i,
+    /national system/i,
+    /large[- ]scale/i,
+    /multiple systems/i,
+    /complex infrastructure/i,
+    /mission critical/i,
+    /data migration/i,
+    /implementation across/i,
+    /multi.?year/i
+  ];
+
+  const complexityEvidence = complexitySignals.filter(
+    pattern => pattern.test(fullText)
+  ).length;
+
+  let complexity = "UNKNOWN";
+
+  if (complexityEvidence >= 4) {
+    complexity = "HIGH";
+  } else if (complexityEvidence >= 2) {
+    complexity = "MEDIUM";
+  } else if (
+    complexityEvidence === 0 &&
+    hasSourceDetails(fields.scope + fields.technical)
+  ) {
+    complexity = "NOT CLEARLY ESTABLISHED";
+  }
+
+  const budgetAvailable =
+    typeof project.budget === "number" &&
+    Number.isFinite(project.budget);
+
+  let commercialSignal = "NOT DISCLOSED";
+
+  if (budgetAvailable) {
+    commercialSignal =
+      "SOURCE-REPORTED BUDGET AVAILABLE";
+  }
+
+  const scopeAvailable = hasSourceDetails(fields.scope);
+  const technicalAvailable = hasSourceDetails(fields.technical);
+
+  const availableDetails = Object.entries(fields)
+    .filter(([, value]) => hasSourceDetails(value))
+    .length;
+
+  const missingDetails = Object.entries(fields)
+    .filter(([, value]) => !hasSourceDetails(value))
+    .map(([name]) => name);
+
+  let businessRelevance = "REQUIRES MANUAL REVIEW";
+
+  if (
+    project.sectorId &&
+    ["ai", "cyber", "fintech", "enterprise", "cloud", "automation", "critical"]
+      .includes(project.sectorId)
+  ) {
+    businessRelevance = "MATCHES NEXORA TARGET SECTOR";
+  }
+
+  return {
+    projectTitle: project.title || "Untitled Project",
+    businessRelevance,
+    detectedTechnologies,
+    complexity,
+    complexityEvidence,
+    commercialSignal,
+    reportedBudget: budgetAvailable ? project.budget : null,
+    currency: project.currency || "Not disclosed",
+    scopeStatus: scopeAvailable ? "AVAILABLE" : "NOT DISCLOSED",
+    technicalStatus: technicalAvailable ? "AVAILABLE" : "NOT DISCLOSED",
+    availableDetails,
+    totalDetailFields: Object.keys(fields).length,
+    missingDetails
+  };
+}
+
+
+// ------------------------------------------
+// 23A. DISPLAY PROJECT INTELLIGENCE
+// ------------------------------------------
+
+function displayProjectIntelligence(project) {
+
+  const analysis = analyzeProjectIntelligence(project);
+
+  let panel = document.getElementById(
+    "projectIntelligencePanel"
+  );
+
+  if (!panel) {
+    panel = document.createElement("section");
+    panel.id = "projectIntelligencePanel";
+    panel.className = "company-intelligence-panel";
+
+    projectDetailPanel.appendChild(panel);
+  }
+
+  const technologyHTML =
+    analysis.detectedTechnologies.length
+      ? analysis.detectedTechnologies.map(item => `
+          <span class="company-info-item">
+            ${escapeHTML(item)}
+          </span>
+        `).join("")
+      : "<p>No specific technology identified in available source text.</p>";
+
+  const missingHTML =
+    analysis.missingDetails.length
+      ? analysis.missingDetails.map(item => `
+          <li>${escapeHTML(item)}</li>
+        `).join("")
+      : "<li>No missing fields in the analyzed procurement data.</li>";
+
+  const budgetText =
+    analysis.reportedBudget !== null
+      ? escapeHTML(analysis.currency) + " " +
+        analysis.reportedBudget.toLocaleString("en-US")
+      : "Not disclosed by source";
+
+  panel.innerHTML = `
+    <div class="company-intelligence-header">
+      <span>NEXORA ANALYSIS</span>
+      <h3>PROJECT INTELLIGENCE</h3>
+      <p>Preliminary project and commercial analysis.</p>
+    </div>
+
+    <div class="company-intelligence-content">
+
+      <div class="company-info-item">
+        <small>BUSINESS RELEVANCE</small>
+        <strong>${escapeHTML(analysis.businessRelevance)}</strong>
+      </div>
+
+      <div class="company-info-item">
+        <small>PROJECT COMPLEXITY</small>
+        <strong>${escapeHTML(analysis.complexity)}</strong>
+        <p>Complexity indicators detected: ${analysis.complexityEvidence}</p>
+      </div>
+
+      <div class="company-info-item">
+        <small>COMMERCIAL SIGNAL</small>
+        <strong>${escapeHTML(analysis.commercialSignal)}</strong>
+        <p>${budgetText}</p>
+      </div>
+
+      <div class="company-info-item">
+        <small>PROJECT SCOPE</small>
+        <strong>${escapeHTML(analysis.scopeStatus)}</strong>
+        <p>${escapeHTML(project.scopeOfWork || "No scope details published.")}</p>
+      </div>
+
+      <div class="company-info-item">
+        <small>TECHNICAL REQUIREMENTS</small>
+        <strong>${escapeHTML(analysis.technicalStatus)}</strong>
+        <p>${escapeHTML(project.technicalRequirements || "No technical requirements published.")}</p>
+      </div>
+
+      <div class="company-info-item">
+        <small>DETECTED TECHNOLOGY AREAS</small>
+        ${technologyHTML}
+      </div>
+
+      <div class="company-info-item">
+        <small>AVAILABLE PROCUREMENT DETAILS</small>
+        <strong>
+          ${analysis.availableDetails} / ${analysis.totalDetailFields}
+        </strong>
+      </div>
+
+      <div class="company-info-item">
+        <small>MISSING INFORMATION</small>
+        <ul>${missingHTML}</ul>
+      </div>
+
+      <p>
+        This is a preliminary rule-based assessment.
+        It does not establish actual contract profitability,
+        project value or technical feasibility.
+      </p>
+
+    </div>
+  `;
 }
 
 
