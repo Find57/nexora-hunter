@@ -2039,7 +2039,11 @@ function displayProjectIntelligence(project) {
     panel.id = "projectIntelligencePanel";
     panel.className = "company-intelligence-panel";
 
-    projectDetailPanel.appendChild(panel);
+    const detailsContainer = document.getElementById("projectDetailPanel");
+
+if (detailsContainer) {
+  detailsContainer.appendChild(panel);
+}
   }
 
   const technologyHTML =
