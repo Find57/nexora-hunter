@@ -1327,49 +1327,98 @@ initializeNexoraHunter();
 // 20. NEXORA ELIGIBILITY INTELLIGENCE
 // ------------------------------------------
 
+
 function analyzeEligibility(project) {
 
-  const text = (
-    (project.title || "") + " " +
-    (project.description || "") + " " +
-    (project.noticeType || "")
-  ).toLowerCase();
-
-  const checks = [];
+  const text = [
+    project.title,
+    project.description,
+    project.noticeType,
+    project.eligibilityRequirements,
+    project.qualificationCriteria,
+    project.terms,
+    project.procurementDetails
+  ]
+  .filter(value => typeof value === "string")
+  .join(" ")
+  .toLowerCase();
 
   const requirements = [
     {
       name: "Company Experience",
-      keywords: ["years experience", "similar projects", "track record"]
+      patterns: [
+        /years? of experience/i,
+        /similar projects/i,
+        /relevant experience/i,
+        /track record/i,
+        /past performance/i,
+        /previous contracts/i,
+        /successfully completed/i
+      ]
     },
     {
       name: "Financial Capacity",
-      keywords: ["financial capacity", "annual turnover", "financial statements"]
+      patterns: [
+        /financial capacity/i,
+        /annual turnover/i,
+        /average annual turnover/i,
+        /audited financial statements/i,
+        /financial resources/i,
+        /liquid assets/i,
+        /minimum revenue/i
+      ]
     },
     {
       name: "Technical Certifications",
-      keywords: ["certification", "iso", "technical qualification"]
+      patterns: [
+        /technical certification/i,
+        /professional certification/i,
+        /\biso\s*9001\b/i,
+        /\biso\s*27001\b/i,
+        /technical qualification/i,
+        /professional license/i,
+        /accreditation/i
+      ]
     },
     {
       name: "Local Partnership",
-      keywords: ["local partner", "joint venture", "consortium"]
+      patterns: [
+        /local partner/i,
+        /joint venture/i,
+        /joint ventures/i,
+        /consortium/i,
+        /local firm/i,
+        /domestic partner/i,
+        /association with local/i
+      ]
     },
     {
       name: "International Eligibility",
-      keywords: ["international bidders", "foreign bidders", "eligible countries"]
+      patterns: [
+        /international bidders/i,
+        /foreign bidders/i,
+        /eligible countries/i,
+        /nationality requirements/i,
+        /eligible nationalities/i,
+        /international competition/i,
+        /foreign consultants/i
+      ]
     }
   ];
 
-  requirements.forEach(requirement => {
+  const checks = requirements.map(requirement => {
 
-    const found = requirement.keywords.some(keyword =>
-      text.includes(keyword)
+    const matches = requirement.patterns.filter(pattern =>
+      pattern.test(text)
     );
 
-    checks.push({
+    return {
       requirement: requirement.name,
-      status: found ? "REVIEW REQUIRED" : "NOT IDENTIFIED"
-    });
+      status: matches.length > 0
+        ? "REVIEW REQUIRED"
+        : "NOT IDENTIFIED",
+      evidenceCount: matches.length
+    };
 
   });
 
@@ -1384,6 +1433,7 @@ function analyzeEligibility(project) {
     checks
   };
 }
+
 // ------------------------------------------
 // 21. DISPLAY ELIGIBILITY INTELLIGENCE
 // ------------------------------------------
@@ -1448,6 +1498,7 @@ function displayEligibilityIntelligence(project) {
 // 22. ELIGIBILITY RISK CLASSIFICATION
 // ------------------------------------------
 
+
 function classifyEligibilityRisk(project) {
 
   const eligibility = analyzeEligibility(project);
@@ -1455,30 +1506,18 @@ function classifyEligibilityRisk(project) {
   const identified = eligibility.identifiedRequirements;
   const total = eligibility.totalChecks;
 
-  let risk = "UNKNOWN";
-  let explanation = "Insufficient procurement information.";
-
-  if (identified >= 4) {
-    risk = "HIGH";
-    explanation = "Multiple eligibility requirements need verification.";
-  } else if (identified >= 2) {
-    risk = "MEDIUM";
-    explanation = "Some eligibility requirements need review.";
-  } else if (identified === 0) {
-    risk = "UNKNOWN";
-    explanation = "Requirements were not identified in available project text.";
-  } else {
-    risk = "LOW";
-    explanation = "Few requirements identified; full tender verification is still necessary.";
-  }
-
   return {
-    risk,
-    explanation,
+    risk: "UNKNOWN",
+    explanation: identified > 0
+      ? identified + " of " + total +
+        " eligibility categories contain potential requirements. Verification against official tender documents is necessary."
+      : "No eligibility requirements were identified in available project text. Official tender documents must be reviewed.",
     identified,
-    total
+    total,
+    assessmentRequired: identified > 0
   };
 }
+
 // ==========================================
 // END OF NEXORA HUNTER SCRIPT.JS
 // ==========================================
