@@ -1359,6 +1359,8 @@ initializeNexoraHunter();
 
 function analyzeEligibility(project) {
 
+  project = project || {};
+
   const text = [
     project.title,
     project.description,
@@ -1366,13 +1368,20 @@ function analyzeEligibility(project) {
     project.eligibilityRequirements,
     project.qualificationCriteria,
     project.terms,
-    project.procurementDetails
+    project.procurementDetails,
+    project.scopeOfWork,
+    project.technicalRequirements,
+    project.requiredExperience,
+    project.requiredCertifications,
+    project.evaluationCriteria,
+    project.contractDuration
   ]
   .filter(value => typeof value === "string")
   .join(" ")
   .toLowerCase();
 
   const requirements = [
+
     {
       name: "Company Experience",
       patterns: [
@@ -1382,9 +1391,12 @@ function analyzeEligibility(project) {
         /track record/i,
         /past performance/i,
         /previous contracts/i,
-        /successfully completed/i
+        /successfully completed/i,
+        /completed projects/i,
+        /proven experience/i
       ]
     },
+
     {
       name: "Financial Capacity",
       patterns: [
@@ -1394,9 +1406,13 @@ function analyzeEligibility(project) {
         /audited financial statements/i,
         /financial resources/i,
         /liquid assets/i,
-        /minimum revenue/i
+        /minimum revenue/i,
+        /bank guarantee/i,
+        /financial statements/i,
+        /working capital/i
       ]
     },
+
     {
       name: "Technical Certifications",
       patterns: [
@@ -1404,11 +1420,31 @@ function analyzeEligibility(project) {
         /professional certification/i,
         /\biso\s*9001\b/i,
         /\biso\s*27001\b/i,
+        /\biso\s*20000\b/i,
+        /\biso\s*22301\b/i,
         /technical qualification/i,
         /professional license/i,
-        /accreditation/i
+        /accreditation/i,
+        /certified professionals/i
       ]
     },
+
+    {
+      name: "Technical Capability",
+      patterns: [
+        /technical capability/i,
+        /technical expertise/i,
+        /technical resources/i,
+        /qualified personnel/i,
+        /skilled personnel/i,
+        /implementation capability/i,
+        /system integration/i,
+        /infrastructure requirements/i,
+        /technical proposal/i,
+        /project methodology/i
+      ]
+    },
+
     {
       name: "Local Partnership",
       patterns: [
@@ -1418,9 +1454,12 @@ function analyzeEligibility(project) {
         /consortium/i,
         /local firm/i,
         /domestic partner/i,
-        /association with local/i
+        /association with local/i,
+        /local representative/i,
+        /local presence/i
       ]
     },
+
     {
       name: "International Eligibility",
       patterns: [
@@ -1430,23 +1469,59 @@ function analyzeEligibility(project) {
         /nationality requirements/i,
         /eligible nationalities/i,
         /international competition/i,
-        /foreign consultants/i
+        /foreign consultants/i,
+        /international firms/i,
+        /worldwide competition/i
+      ]
+    },
+
+    {
+      name: "Legal Compliance",
+      patterns: [
+        /legal registration/i,
+        /company registration/i,
+        /business license/i,
+        /tax registration/i,
+        /tax clearance/i,
+        /regulatory compliance/i,
+        /legal status/i,
+        /certificate of incorporation/i,
+        /non.?blacklisted/i
+      ]
+    },
+
+    {
+      name: "Project Delivery Capacity",
+      patterns: [
+        /delivery capacity/i,
+        /project management team/i,
+        /implementation team/i,
+        /deployment capability/i,
+        /project timeline/i,
+        /delivery schedule/i,
+        /service level agreement/i,
+        /\bsla\b/i,
+        /maintenance support/i,
+        /technical support/i
       ]
     }
+
   ];
 
   const checks = requirements.map(requirement => {
 
-    const matches = requirement.patterns.filter(pattern =>
-      pattern.test(text)
+    const matchedPatterns = requirement.patterns.filter(
+      pattern => pattern.test(text)
     );
 
     return {
       requirement: requirement.name,
-      status: matches.length > 0
+
+      status: matchedPatterns.length > 0
         ? "REVIEW REQUIRED"
         : "NOT IDENTIFIED",
-      evidenceCount: matches.length
+
+      evidenceCount: matchedPatterns.length
     };
 
   });
@@ -1461,9 +1536,8 @@ function analyzeEligibility(project) {
     totalChecks: checks.length,
     checks
   };
+
 }
-
-
 // ------------------------------------------
 // 21. DISPLAY ELIGIBILITY INTELLIGENCE
 // ------------------------------------------
