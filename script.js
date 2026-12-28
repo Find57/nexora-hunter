@@ -1339,6 +1339,7 @@ function analyzeEligibility(project) {
 function displayEligibilityIntelligence(project) {
 
   const eligibility = analyzeEligibility(project);
+  const riskAssessment = classifyEligibilityRisk(project);
 
   let panel = document.getElementById(
     "eligibilityIntelligencePanel"
