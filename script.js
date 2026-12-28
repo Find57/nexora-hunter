@@ -201,102 +201,50 @@ function getOfficialSource(record) {
 // 08. NORMALIZE PROCUREMENT DATA
 // ------------------------------------------
 
+
 function normalizeNotice(record, sector) {
-  const title = getField(record, [
+  const pick = (...names) =>
+    getField(record, names);
+
+  const toText = (value, fallback = "Not disclosed") =>
+    String(value ?? "").trim() || fallback;
+
+  const title = pick(
     "bid_description",
     "project_name",
     "notice_title",
     "title",
     "bid_reference_no"
-  ]);
+  );
 
-  const description = getField(record, [
-    "bid_description",
+  const description = pick(
     "description",
+    "project_description",
+    "bid_description",
     "project_name"
-  ]);
+  );
 
-  const id = getField(record, [
-    "id",
-    "notice_id",
-    "procurement_id",
-    "bid_reference_no"
-  ]);
+  const rawBudget = pick(
+    "estimated_value",
+    "contract_value",
+    "budget",
+    "estimated_cost",
+    "project_cost"
+  );
 
-  const country = getField(record, [
-    "project_ctry_name",
-    "country",
-    "borrower_country",
-    "project_country"
-  ]);
+  const budgetText = String(rawBudget).replace(/,/g, "");
+  const budgetMatch = budgetText.match(/[0-9]+(?:\.[0-9]+)?/);
+  const numericBudget = budgetMatch
+    ? Number(budgetMatch[0])
+    : null;
 
-  const deadline = getField(record, [
-    "submission_deadline_date",
-    "deadline_date",
-    "submission_deadline",
-    "deadline"
-  ]);
-
-  const noticeType = getField(record, [
-    "notice_type",
-    "noticeType",
-    "type"
-  ]);
-
-  const projectName = getField(record, [
-    "project_name"
-  ]);
-
-  const reference = getField(record, [
-    "bid_reference_no",
-    "reference_no",
-    "procurement_reference"
-  ]);
-
-  const companyName = getField(record, [
-    "borrower_name",
-    "project_implementing_agency",
-    "implementing_agency",
-    "procurement_entity",
-    "organization_name",
-    "org_name",
-    "borrower",
-    "client_name"
-  ]);
-
-  const companyWebsite = getField(record, [
+  const website = toText(pick(
     "organization_website",
     "borrower_website",
     "company_website",
     "website",
     "web_site"
-  ]);
-
-  const contactName = getField(record, [
-    "contact_name",
-    "procurement_contact_name"
-  ]);
-
-  const contactEmail = getField(record, [
-    "contact_email",
-    "procurement_contact_email"
-  ]);
-
-  const rawBudget = getField(record, [
-    "estimated_value",
-    "contract_value",
-    "budget",
-    "estimated_cost"
-  ]);
-
-  const budgetText = String(rawBudget).replace(/,/g, "");
-  const budgetMatch = budgetText.match(/[0-9]+(?:\.[0-9]+)?/);
-
-  const numericBudget = budgetMatch
-    ? Number(budgetMatch[0])
-    : null;
-
-  const website = String(companyWebsite || "").trim();
+  ), "");
 
   const validWebsite =
     /^https?:\/\/[^\s]+$/i.test(website)
@@ -304,27 +252,109 @@ function normalizeNotice(record, sector) {
       : "";
 
   return {
-    id: String(id || ""),
-    title: String(title || "Untitled Procurement Notice"),
-    description: String(description || "No additional description published."),
-    sector: sector.label,
-    sectorId: sector.id,
-    country: String(country || "Not specified"),
-    deadline: String(deadline || "Not disclosed"),
-    noticeType: String(noticeType || "Not specified"),
-    projectName: String(projectName || "Not specified"),
-    reference: String(reference || "Not disclosed"),
-    companyName: String(companyName || "Not disclosed"),
+    id: toText(pick(
+      "id", "notice_id", "procurement_id", "bid_reference_no"
+    ), ""),
+
+    title: toText(title, "Untitled Procurement Notice"),
+    description: toText(description, "No additional description published."),
+
+    sector: sector?.label || "Unclassified",
+    sectorId: sector?.id || "",
+
+    country: toText(pick(
+      "project_ctry_name", "country", "borrower_country", "project_country"
+    ), "Not specified"),
+
+    deadline: toText(pick(
+      "submission_deadline_date", "deadline_date",
+      "submission_deadline", "deadline"
+    )),
+
+    noticeType: toText(pick(
+      "notice_type", "noticeType", "type"
+    ), "Not specified"),
+
+    projectName: toText(pick("project_name")),
+    reference: toText(pick(
+      "bid_reference_no", "reference_no", "procurement_reference"
+    )),
+
+    companyName: toText(pick(
+      "borrower_name", "project_implementing_agency",
+      "implementing_agency", "procurement_entity",
+      "organization_name", "org_name", "borrower", "client_name"
+    )),
+
     companyWebsite: validWebsite,
-    contactName: String(contactName || "Not disclosed"),
-    contactEmail: String(contactEmail || "Not disclosed"),
-    budget:
-      numericBudget !== null && Number.isFinite(numericBudget)
-        ? numericBudget
-        : null,
+
+    contactName: toText(pick(
+      "contact_name", "procurement_contact_name"
+    )),
+
+    contactEmail: toText(pick(
+      "contact_email", "procurement_contact_email"
+    )),
+
+    budget: numericBudget !== null && Number.isFinite(numericBudget)
+      ? numericBudget
+      : null,
+
+    currency: toText(pick(
+      "currency", "contract_currency", "budget_currency"
+    )),
+
+    eligibilityRequirements: toText(pick(
+      "eligibility_requirements", "eligibility", "eligible_bidders"
+    ), ""),
+
+    qualificationCriteria: toText(pick(
+      "qualification_criteria", "qualification_requirements",
+      "qualifications", "minimum_qualifications"
+    ), ""),
+
+    technicalRequirements: toText(pick(
+      "technical_requirements", "technical_specifications",
+      "technical_description", "specifications"
+    ), ""),
+
+    terms: toText(pick(
+      "terms_and_conditions", "terms", "conditions"
+    ), ""),
+
+    procurementDetails: toText(pick(
+      "procurement_details", "procurement_method",
+      "procurement_description"
+    ), ""),
+
+    scopeOfWork: toText(pick(
+      "scope_of_work", "scope", "work_description"
+    ), ""),
+
+    requiredExperience: toText(pick(
+      "required_experience", "experience_requirements",
+      "similar_experience"
+    ), ""),
+
+    requiredCertifications: toText(pick(
+      "required_certifications", "certifications",
+      "professional_certifications"
+    ), ""),
+
+    evaluationCriteria: toText(pick(
+      "evaluation_criteria", "selection_criteria",
+      "bid_evaluation"
+    ), ""),
+
+    contractDuration: toText(pick(
+      "contract_duration", "project_duration",
+      "implementation_period"
+    )),
+
     sourceLink: getOfficialSource(record)
   };
 }
+
 
 // ------------------------------------------
 // 09. NEXORA OPPORTUNITY SCORING
